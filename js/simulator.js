@@ -250,14 +250,14 @@
     }
     const occDays = Math.round(365 * occRate / 100);
     el('occRateVal').textContent = `${occRate}% (연 약 ${occDays}일 운영)`;
-    el('occExplain').textContent = `기준 가동률 ${occRate}%는 1개소당 1년(365일) 중 약 ${occDays}일 실제 운영·입주됨을 뜻합니다. 보수(${Math.max(0, occRate - 10)}%) · 기준(${occRate}%) · 낙관(${Math.min(100, occRate + 10)}%) 3구간을 비교합니다.`;
+    el('occExplain').textContent = `1개소당 연 약 ${occDays}일 운영 · 보수(${Math.max(0, occRate - 10)}%) · 기준(${occRate}%) · 낙관(${Math.min(100, occRate + 10)}%) 비교`;
 
     // P0-03: 지역 진단 + 전국 공통 가정 투명 고지
     const diag = LP.diagnoseRegion(region, regions);
     const lp = region.living_pop[monthKey] || region.living_pop.avg;
     el('simDiagBanner').innerHTML =
-      `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 검토 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · 공식 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}/월)<br>` +
-      `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} <strong>전국 공통 가정 안내:</strong> 아래 방문·정착·소비 추정식은 임의 지역 보정치를 넣지 않은 전국 공통 가정 모델입니다. 지역별 실측을 반영하려면 자체 CSV 업로드나 고급 설정 계수를 조정해 주세요.</span>`;
+      `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)})<br>` +
+      `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} 전국 공통 가정 모델 기준입니다. 지역 실측은 아래 CSV 업로드나 고급 설정에서 조정하세요.</span>`;
 
     ['A', 'B', 'C'].forEach(k => {
       const b = el(`altRecBadge${k}`);

@@ -55,22 +55,22 @@
       <button type="button" class="sim-step-btn active" data-step="1" role="tab" aria-selected="true">
         <span class="sim-step-num">1</span>
         <span>
-          <span class="sim-step-title">3-1. 기본 조건 · 자체 CSV</span>
-          <span class="sim-step-sub">지자체·예산·가동률·대안 선택 및 내부 CSV 업로드</span>
+          <span class="sim-step-title">3-1. 기본 조건 · CSV</span>
+          <span class="sim-step-sub">지자체·예산·가동률·자체 CSV</span>
         </span>
       </button>
       <button type="button" class="sim-step-btn" data-step="2" role="tab" aria-selected="false">
         <span class="sim-step-num">2</span>
         <span>
-          <span class="sim-step-title">3-2. 대안 비교 · 효과 결과</span>
-          <span class="sim-step-sub">핵심 KPI·A/B/C 병렬 비교표·가동률 민감도 차트</span>
+          <span class="sim-step-title">3-2. 대안 비교 · 결과</span>
+          <span class="sim-step-sub">KPI · A/B/C 비교표 · 차트</span>
         </span>
       </button>
       <button type="button" class="sim-step-btn" data-step="3" role="tab" aria-selected="false">
         <span class="sim-step-num">3</span>
         <span>
-          <span class="sim-step-title">3-3. 목표 역산 · 자가점검</span>
-          <span class="sim-step-sub">목표 달성 필요 조건 계산 및 사전 추진가능성 체크</span>
+          <span class="sim-step-title">3-3. 목표 역산 · 점검</span>
+          <span class="sim-step-sub">목표 조건 역산 · 사전 자가점검</span>
         </span>
       </button>
     </div>
@@ -142,7 +142,7 @@
           <option value="C">C</option>
         </select>
 
-        <h3 style="margin:14px 0 10px;">중점 검토 대안 선택 (카드를 클릭해 선택 · 단가 수정 가능)</h3>
+        <h3 style="margin:14px 0 10px;">중점 검토 대안 선택</h3>
         <div class="grid-3">
           <div id="altCardA" class="alt-card selected">
             <div id="altCardHeadA" class="alt-card-head">
@@ -228,8 +228,8 @@
       <!-- 공무원 내부 조사 CSV 업로드 전용 카드 (전면 배치) -->
       <div id="uploadCard" class="card card-earth">
         <h2>
-          <span>공무원 내부 조사 데이터(CSV) 로컬 업로드 · 실측 반영</span>
-          <span class="badge badge-earth">외부 서버 전송 없음 · UTF-8 / EUC-KR 자동 인식</span>
+          <span>내부 조사 데이터(CSV) 업로드</span>
+          <span class="badge badge-earth">로컬 처리 · 서버 전송 없음</span>
         </h2>
         <div id="uploadStatusBox" class="info-box" style="margin-bottom:12px;"></div>
         <div id="csvRowSelectWrap" class="toolbar" style="display:none;margin-bottom:10px;">
@@ -241,8 +241,8 @@
         <div class="grid-2" style="align-items:center;">
           <div id="csvDropzone" class="dropzone" tabindex="0" role="button" aria-label="CSV 파일 업로드 영역">
             <input type="file" id="csvFileInput" accept=".csv" hidden />
-            <div style="font-weight:800;color:#556b2f;margin-bottom:4px;">CSV 파일을 끌어다 놓거나 클릭(Enter)하여 선택하세요</div>
-            <div style="font-size:12.5px;color:#5c634d;">내 PC 브라우저 안에서만 계산되며 기관 외부로 전송되지 않습니다.</div>
+            <div style="font-weight:800;color:#556b2f;margin-bottom:4px;">CSV 파일 드래그 또는 클릭하여 선택</div>
+            <div style="font-size:12.5px;color:#5c634d;">내 PC 브라우저에서만 계산됩니다.</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -297,7 +297,7 @@
 
       <div class="card">
         <h2>
-          <span class="section-step"><span class="badge-step">3-2</span> 3대 대안 병렬 비교 (5년 재정부담 · 방문 · 정착 · 소비 분리 표기)</span>
+          <span class="section-step"><span class="badge-step">3-2</span> 3대 대안 병렬 비교</span>
           <span id="compareModeBadge" class="badge badge-accent">동일 예산 기준 비교</span>
         </h2>
         <div class="table-wrap">
@@ -373,8 +373,8 @@
 
       <div class="card">
         <h2>
-          <span>공무원용 사전 추진가능성 자가점검 (자체 점검용 · 법적 승인 아님)</span>
-          <span class="badge badge-warn">미확인 항목은 통과 처리되지 않음</span>
+          <span>사전 추진가능성 자가점검</span>
+          <span class="badge badge-warn">자체 점검용 · 법적 승인 아님</span>
         </h2>
         <div id="feasibilityStatusBox" class="info-box" style="margin-bottom:10px;"></div>
         <div class="check-grid">
