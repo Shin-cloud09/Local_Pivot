@@ -1,17 +1,17 @@
 /**
- * alternatives.html [3. 대안비교] 전용 스크립트
- * - 대안별(A·B·C) 개별 초기 전환비 + 연간 운영비 분리 입력
- * - 1회 방문당 추정 소비액 분리 (통계청 월간 카드소비액과 단위 혼동 차단)
- * - 물리적 연간 가동 객실일수 검산 + 목표 달성 최소 조건 역산(Goal-Seek)
- * - 공무원용 자체 CSV 로컬 업로드(uploader.js) 실시간 연동
+ * alternatives.html [3. 대안 시뮬레이션] 전용 스크립트
+ * - 외부 Chart.js CDN 완전 제거 (LocalPivotCharts 순수 SVG 그래프 사용 → 그래프 미산출 원천 차단)
+ * - 동일 예산 비교(budget) 기본화 + 예산 잔액 + 5년 단순 누적 재정부담
+ * - 전국 공통 가정 투명 고지(P0-03), 방문 관련 소비 추정액 정직 표기(P0-07), 다중행·대안별 CSV(P1-01), 사전 추진가능성 점검(P1-08)
  */
 (async () => {
   const LP = window.LocalPivot;
   const UP = window.LocalPivotUploader;
-  let regions = {};
-  let simChart = null;
-  let state = LP.getState();
+  const CH = window.LocalPivotCharts;
+  LP.initOnboardingGuide(false);
 
+  let regions = {};
+  let state = LP.getState();
   const el = id => document.getElementById(id);
 
   function syncCustomBanner() {
@@ -20,23 +20,42 @@
     const resetBtn = el('resetCustomBtn');
     const modeBadge = el('simModeBadge');
     const capWrap = el('capCandidateWrap');
+    const multiWrap = el('csvRowSelectWrap');
+    const multiSel = el('csvRowSelect');
+    const uploadDetails = el('uploadDetails');
 
     if (custom) {
+      const costSummary = custom.altCosts
+        ? `대안별 단가(A ${LP.fmtMan(custom.altCosts.A)} / B ${LP.fmtMan(custom.altCosts.B)} / C ${LP.fmtMan(custom.altCosts.C)})`
+        : `공통 단가 ${LP.fmtMan(custom.unitCostMan)}`;
       statusBox.className = 'info-box';
-      statusBox.style.borderLeft = '4px solid #8b6f4e';
-      statusBox.innerHTML = `<strong>[지자체 내부 데이터 반영 모드]</strong> ${LP.escapeHtml(custom.regionName)} · 확정 후보주택 <strong>${LP.fmt(custom.candidateUnits)}동</strong> · 호당 실제전환비 <strong>${LP.fmt(custom.unitCostMan)}만 원</strong> · 투입예산 <strong>${LP.fmtDec(custom.budgetEok, 2)}억 원</strong> · 실측 가동률 <strong>${custom.occRate}%</strong> <span style="color:#4b6359;">(로컬 반영: ${LP.escapeHtml(custom.uploadedAt)})</span>`;
+      statusBox.style.borderLeft = '4px solid #8b7355';
+      statusBox.innerHTML = `${LP.certBadge('actual')} <strong>자체 내부 데이터 반영 중:</strong> ${LP.escapeHtml(custom.regionName)} · 보유 후보주택 <strong>${LP.fmt(custom.candidateUnits)}동</strong> · ${costSummary} · 투입예산 <strong>${LP.fmtMan(custom.budgetMan)}</strong> · 실측 가동률 <strong>${custom.occRate}%</strong>`;
       resetBtn.disabled = false;
-      modeBadge.textContent = '지자체 내부 데이터 반영 모드';
-      modeBadge.className = 'badge badge-wood';
+      modeBadge.textContent = '자체 데이터 반영 [실측]';
+      modeBadge.className = 'badge badge-earth';
       capWrap.style.display = 'inline-flex';
+      if (uploadDetails) uploadDetails.open = true;
+
+      if (custom.allRows && custom.allRows.length > 1) {
+        multiWrap.style.display = 'flex';
+        multiSel.innerHTML = '';
+        custom.allRows.forEach((row, idx) => {
+          multiSel.append(new Option(`${idx + 1}행: ${row.regionName} (후보 ${row.candidateUnits}동 · 예산 ${LP.fmtMan(row.budgetMan)})`, String(idx)));
+        });
+        multiSel.value = String(custom.selectedIndex || 0);
+      } else {
+        multiWrap.style.display = 'none';
+      }
     } else {
       statusBox.className = 'info-box';
-      statusBox.style.borderLeft = '4px solid #216049';
-      statusBox.innerHTML = `<strong>[공개 공고·가정 기반 사전검토]</strong> 공개자료에서 미확인된 정산 단가·확정 물량·실측 가동률에는 공고 참고치와 사용자 조정 가능 예시 가정값을 적용합니다. 자체 보유 CSV를 올리면 즉시 내부 데이터 기준으로 전환됩니다.`;
+      statusBox.style.borderLeft = '4px solid #556b2f';
+      statusBox.innerHTML = `${LP.certBadge('unknown')} <strong>현장 확보 물량 미확인:</strong> 현재 공개자료·예시 가정값 기준입니다. 지자체 보유 CSV를 올리면 확정 후보주택 상한과 실측 단가·가동률이 즉시 반영됩니다.`;
       resetBtn.disabled = true;
-      modeBadge.textContent = '공개 공고·가정 기반 사전검토';
+      modeBadge.textContent = '공개자료·가정 기준';
       modeBadge.className = 'badge badge-accent';
       capWrap.style.display = 'none';
+      multiWrap.style.display = 'none';
     }
     LP.renderNavStatus(regions);
   }
@@ -49,34 +68,53 @@
       el('simRegionSelect').value = match.adm_cd;
       state.regionCode = match.adm_cd;
     }
-    // Apply custom unit cost to all 3 scenarios so user's verified cost drives the simulation
-    ['A', 'B', 'C'].forEach(k => {
-      el(`initCost${k}`).value = custom.unitCostMan;
-    });
+    // P1-01: 대안별 비용 열이 있으면 개별 보존, 통합 단가일 경우에만 현재 선택 대안(또는 전체) 명시 적용
+    if (custom.altCosts) {
+      el('initCostA').value = custom.altCosts.A;
+      el('initCostB').value = custom.altCosts.B;
+      el('initCostC').value = custom.altCosts.C;
+    } else {
+      const activeKey = el('scenarioSelect').value || 'A';
+      el(`initCost${activeKey}`).value = custom.unitCostMan;
+    }
     el('budget').value = custom.budgetMan;
-    el('inputUnits').value = custom.candidateUnits;
+    el('inputUnits').value = Math.max(1, custom.candidateUnits);
     el('occRate').value = custom.occRate;
-    el('occRateVal').textContent = `${custom.occRate}%`;
     el('costMode').value = custom.budgetMan > 0 ? 'budget' : 'units';
+    el('capCandidateCheck').checked = true;
     syncScenarioDetailInputs(el('scenarioSelect').value);
+    runSimulation();
+  }
+
+  function selectActiveScenario(key) {
+    if (!['A', 'B', 'C'].includes(key)) return;
+    state = LP.setState({ scenarioKey: key });
+    el('scenarioSelect').value = key;
+    ['A', 'B', 'C'].forEach(k => {
+      const card = el(`altCard${k}`);
+      const radio = el(`altRadio${k}`);
+      if (card) card.classList.toggle('selected', k === key);
+      if (radio) radio.checked = (k === key);
+    });
+    syncScenarioDetailInputs(key);
     runSimulation();
   }
 
   function readScenariosFromUI() {
     const cur = LP.getState().scenarios;
     const activeKey = el('scenarioSelect').value;
-    const next = {
-      A: { ...cur.A, initCostMan: Number(el('initCostA').value), opCostMan: Number(el('opCostA').value) },
-      B: { ...cur.B, initCostMan: Number(el('initCostB').value), opCostMan: Number(el('opCostB').value) },
-      C: { ...cur.C, initCostMan: Number(el('initCostC').value), opCostMan: Number(el('opCostC').value) }
+    const rawNum = (id) => {
+      const v = el(id).value;
+      return String(v ?? '').trim() === '' ? NaN : Number(v);
     };
-    // Detail panel overrides active scenario's model coefficients
-    const mv = Number(el('paramMonthlyVisits').value);
-    const rg = Number(el('paramResidentGain').value);
-    const sm = Number(el('paramSpendMult').value);
-    if (Number.isFinite(mv) && mv >= 0) next[activeKey].monthlyVisitorsPerUnit = mv;
-    if (Number.isFinite(rg) && rg >= 0) next[activeKey].residentGainPerUnit = rg;
-    if (Number.isFinite(sm) && sm > 0) next[activeKey].spendMultiplier = sm;
+    const next = {
+      A: { ...cur.A, initCostMan: rawNum('initCostA'), opCostMan: rawNum('opCostA') },
+      B: { ...cur.B, initCostMan: rawNum('initCostB'), opCostMan: rawNum('opCostB') },
+      C: { ...cur.C, initCostMan: rawNum('initCostC'), opCostMan: rawNum('opCostC') }
+    };
+    next[activeKey].monthlyVisitorsPerUnit = rawNum('paramMonthlyVisits');
+    next[activeKey].residentGainPerUnit = rawNum('paramResidentGain');
+    next[activeKey].spendMultiplier = rawNum('paramSpendMult');
     return next;
   }
 
@@ -91,14 +129,15 @@
   function computeUnitsForScenario(scn, costMode, rawUnits, budgetMan, custom, capEnabled) {
     let units = 0;
     let capped = false;
+    let budgetRemainderMan = 0;
     if (costMode === 'budget') {
       if (!Number.isFinite(scn.initCostMan) || scn.initCostMan <= 0 || !Number.isFinite(budgetMan) || budgetMan < 0) {
-        return { valid: false, units: 0, capped: false };
+        return { valid: false, units: 0, capped: false, budgetRemainderMan: 0 };
       }
       units = Math.floor(budgetMan / scn.initCostMan);
     } else {
       if (!Number.isFinite(rawUnits) || rawUnits < 1 || !Number.isInteger(rawUnits)) {
-        return { valid: false, units: 0, capped: false };
+        return { valid: false, units: 0, capped: false, budgetRemainderMan: 0 };
       }
       units = rawUnits;
     }
@@ -106,10 +145,13 @@
       units = custom.candidateUnits;
       capped = true;
     }
-    return { valid: true, units, capped };
+    if (costMode === 'budget') {
+      budgetRemainderMan = Math.max(0, budgetMan - units * scn.initCostMan);
+    }
+    return { valid: true, units, capped, budgetRemainderMan };
   }
 
-  function runGoalSeek(activeScn, occRate, budgetMan, custom) {
+  function runGoalSeek(activeScn, occRate, budgetMan, custom, capEnabled) {
     const goalType = el('goalType').value;
     const goalTarget = Number(el('goalTarget').value);
     const outBox = el('goalSeekResult');
@@ -124,40 +166,60 @@
       : activeScn.residentGainPerUnit;
 
     if (perUnitAnnualAt100 <= 0) {
-      outBox.innerHTML = `<strong>${LP.escapeHtml(activeScn.name)}</strong>은(는) 해당 목표 계수가 0이므로 목표 달성이 불가합니다. 다른 대안 또는 목표 유형을 선택하세요.`;
+      outBox.innerHTML = `<strong>${LP.escapeHtml(activeScn.name)}</strong>은(는) 해당 목표 항목의 가정 계수가 0이므로 산출할 수 없습니다. 다른 대안이나 목표 항목을 선택하세요.`;
       return null;
     }
 
-    // 1) Given current occRate, minimum units required
     const reqUnitsAtOcc = occRate > 0
       ? Math.ceil(goalTarget / (perUnitAnnualAt100 * (occRate / 100)))
       : Infinity;
     const reqInitBudgetMan = Number.isFinite(reqUnitsAtOcc) ? reqUnitsAtOcc * activeScn.initCostMan : Infinity;
 
-    // 2) Given budgetMan (max affordable units), minimum occupancy required
-    const affordableUnits = (activeScn.initCostMan > 0 && budgetMan > 0)
+    let affordableUnits = (activeScn.initCostMan > 0 && budgetMan > 0)
       ? Math.floor(budgetMan / activeScn.initCostMan)
       : 0;
+    const cappedUnits = Boolean(custom && capEnabled && affordableUnits > custom.candidateUnits);
+    if (cappedUnits) {
+      affordableUnits = custom.candidateUnits;
+    }
     const reqOccAtBudget = affordableUnits > 0
       ? (goalTarget / (affordableUnits * perUnitAnnualAt100)) * 100
       : Infinity;
 
+    // P1-03: 85% 검토 기준 상한과 100% 물리적 이론 상한 구분
     const warnings = [];
-    if (reqOccAtBudget > 85) {
-      warnings.push(`예산(${LP.fmtDec(budgetMan / 10000, 2)}억 원, ${LP.fmt(affordableUnits)}호) 기준 필요 최소 가동률이 ${LP.fmtDec(reqOccAtBudget, 1)}%로 현실적 상한(85%)을 초과합니다.`);
+    if (occRate <= 0) {
+      warnings.push('현재 기준 가동률이 0%이므로 필요 호수를 산출할 수 없습니다. 가동률을 1% 이상으로 설정하세요.');
+    }
+    if (reqOccAtBudget > 100) {
+      warnings.push(`필요 가동률(${Number.isFinite(reqOccAtBudget) ? LP.fmtDec(reqOccAtBudget, 1) + '%' : '산출 불가'})이 물리적 이론 상한(100%)을 초과해 현재 호수(${LP.fmt(affordableUnits)}호)만으로는 달성이 불가능합니다.`);
+    } else if (reqOccAtBudget > 85) {
+      warnings.push(`필요 가동률(${LP.fmtDec(reqOccAtBudget, 1)}%)이 현재 설정된 검토 기준 상한(85%)을 초과합니다.`);
     }
     if (custom && reqUnitsAtOcc > custom.candidateUnits) {
-      warnings.push(`필요 최소 호수(${LP.fmt(reqUnitsAtOcc)}호)가 업로드된 확정 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.`);
+      warnings.push(`필요 최소 호수(${LP.fmt(reqUnitsAtOcc)}호)가 보유 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.`);
     }
 
-    const goalUnitLabel = goalType === 'visits' ? '인회' : '명';
+    const goalUnitLabel = goalType === 'visits' ? '회' : '명';
+    const budgetUnitsLabel = cappedUnits ? `${LP.fmt(affordableUnits)}호 · 후보상한 적용` : `${LP.fmt(affordableUnits)}호`;
     outBox.innerHTML = `
-      <div>• <strong>현재 기준 가동률(${occRate}%) 유지 시:</strong> 목표(${LP.fmt(goalTarget)}${goalUnitLabel}) 달성에 최소 <strong>${Number.isFinite(reqUnitsAtOcc) ? LP.fmt(reqUnitsAtOcc) + '호' : '산출 불가'}</strong> 필요 (필요 초기사업비 약 <strong>${Number.isFinite(reqInitBudgetMan) ? LP.fmtDec(reqInitBudgetMan / 10000, 2) + '억 원' : '—'}</strong>)</div>
-      <div style="margin-top:4px;">• <strong>현재 투입예산(${LP.fmtDec(budgetMan / 10000, 2)}억 원 → ${LP.fmt(affordableUnits)}호 확보) 기준 시:</strong> 목표 달성에 필요한 최소 가동률은 <strong>${Number.isFinite(reqOccAtBudget) ? LP.fmtDec(reqOccAtBudget, 1) + '%' : '산출 불가'}</strong></div>
-      ${warnings.length ? `<div class="notice-danger" style="margin-top:8px;"><strong>[실현 가능성 주의]</strong> ${warnings.join(' ')}</div>` : '<div style="margin-top:6px;color:#216049;font-weight:700;">※ 현재 가동률·예산 범위 내에서 물리적 검토 가능한 수준입니다.</div>'}
+      <div>• <strong>기준 가동률(${occRate}%) 유지 시:</strong> 목표(${LP.fmt(goalTarget)}${goalUnitLabel}) 달성에 최소 <strong>${Number.isFinite(reqUnitsAtOcc) ? LP.fmt(reqUnitsAtOcc) + '호' : '산출 불가'}</strong> 필요 (예상 초기 전환비 <strong>${Number.isFinite(reqInitBudgetMan) ? LP.fmtMan(reqInitBudgetMan) : '—'}</strong>)</div>
+      <div style="margin-top:5px;">• <strong>현재 예산(${LP.fmtMan(budgetMan)} → ${budgetUnitsLabel}) 기준 시:</strong> 목표 달성에 필요한 최소 가동률은 <strong>${Number.isFinite(reqOccAtBudget) ? LP.fmtDec(reqOccAtBudget, 1) + '%' : '산출 불가'}</strong> (이론 상한 100% / 검토 기준 상한 85%)</div>
+      ${warnings.length ? `<div class="notice-danger" style="margin-top:8px;"><strong>[실현 가능성 주의]</strong> ${warnings.join(' ')}</div>` : '<div style="margin-top:6px;color:#556b2f;font-weight:700;">※ 현재 검토 기준 상한(85%) 및 예산 범위 내에서 사전검토 가능한 수준입니다.</div>'}
     `;
 
     return { goalType, goalTarget, reqUnitsAtOcc, reqOccAtBudget, warnings };
+  }
+
+  function readFeasibilityChecks() {
+    return {
+      housingSecured: el('chkHousing').checked,
+      ownerConsent: el('chkConsent').checked,
+      safetyCheck: el('chkSafety').checked,
+      legalPermits: el('chkLegal').checked,
+      operatorReady: el('chkOperator').checked,
+      opBudgetReady: el('chkOpBudget').checked
+    };
   }
 
   function runSimulation() {
@@ -171,25 +233,52 @@
     const rawUnits = Number(el('inputUnits').value);
     const budgetMan = Number(el('budget').value);
     const occRate = Number(el('occRate').value);
-    const perVisitSpend = Number(el('perVisitSpend').value);
+    const perVisitSpendMan = Number(el('perVisitSpendMan').value);
     const capEnabled = el('capCandidateCheck').checked;
     const scenarios = readScenariosFromUI();
     const activeScn = scenarios[activeKey];
     const custom = LP.getCustomData();
+    const checks = readFeasibilityChecks();
 
     el('budgetWrap').style.display = costMode === 'budget' ? 'flex' : 'none';
     el('unitsWrap').style.display = costMode === 'budget' ? 'none' : 'flex';
-    el('occRateVal').textContent = `${occRate}%`;
+    const occDays = Math.round(365 * occRate / 100);
+    el('occRateVal').textContent = `${occRate}% (연 약 ${occDays}일 운영)`;
+    el('occExplain').textContent = `기준 가동률 ${occRate}%는 1개소당 1년(365일) 중 약 ${occDays}일 실제 운영·입주됨을 뜻합니다. 보수(${Math.max(0, occRate - 10)}%) · 기준(${occRate}%) · 낙관(${Math.min(100, occRate + 10)}%) 3구간을 비교합니다.`;
 
-    // Diagnosis banner for selected region
+    // P0-03: 지역 진단 + 전국 공통 가정 투명 고지
     const diag = LP.diagnoseRegion(region, regions);
+    const lp = region.living_pop[monthKey] || region.living_pop.avg;
     el('simDiagBanner').innerHTML =
-      `<strong>${LP.escapeHtml(region.full_name)} 데이터 진단 [${LP.escapeHtml(diag.typeLabel)}]:</strong> 1차 우선 검토 대안은 <strong>${LP.escapeHtml(diag.recommendedText)}</strong>입니다. ` +
-      `<span style="color:#4b6359;">(통계청 ${LP.periodLabel(monthKey)} 월간 1인당 카드소비액 참고치: ${LP.fmt((region.living_pop[monthKey] || region.living_pop.avg).spend_per_person)}원/월 — 1회 방문 소비액과 별도 지표)</span>`;
+      `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 검토 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · 공식 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}/월)<br>` +
+      `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} <strong>전국 공통 가정 안내:</strong> 아래 방문·정착·소비 추정식은 임의 지역 보정치를 넣지 않은 전국 공통 가정 모델입니다. 지역별 실측 차이를 반영하려면 자체 CSV를 업로드하거나 고급 설정 계수를 수정하세요.</span>`;
 
-    if (!Number.isFinite(perVisitSpend) || perVisitSpend < 0) {
+    ['A', 'B', 'C'].forEach(k => {
+      const b = el(`altRecBadge${k}`);
+      if (b) b.style.display = (k === diag.recommendedKey) ? 'inline-block' : 'none';
+    });
+
+    if (!Number.isFinite(perVisitSpendMan) || perVisitSpendMan < 0) {
       el('simErrorBox').style.display = 'block';
-      el('simErrorBox').textContent = '1회 방문당 추정 소비액은 0 이상의 숫자여야 합니다.';
+      el('simErrorBox').textContent = '1회 방문당 추정 소비액(만 원)은 0 이상의 숫자여야 합니다.';
+      return;
+    }
+
+    const allScenariosValid = ['A', 'B', 'C'].every(k => {
+      const p = scenarios[k];
+      return Number.isFinite(p.initCostMan) && p.initCostMan > 0 && Number.isFinite(p.opCostMan) && p.opCostMan >= 0;
+    });
+    if (!allScenariosValid) {
+      el('simErrorBox').style.display = 'block';
+      el('simErrorBox').textContent = '모든 대안(A·B·C)의 호당 초기 전환비는 0보다 커야 하며, 호당 연 운영비는 0 이상의 숫자여야 합니다.';
+      return;
+    }
+
+    if (!Number.isFinite(activeScn.monthlyVisitorsPerUnit) || activeScn.monthlyVisitorsPerUnit < 0 ||
+        !Number.isFinite(activeScn.residentGainPerUnit) || activeScn.residentGainPerUnit < 0 ||
+        !Number.isFinite(activeScn.spendMultiplier) || activeScn.spendMultiplier <= 0) {
+      el('simErrorBox').style.display = 'block';
+      el('simErrorBox').textContent = '고급 설정의 월 방문 횟수·정착 인원은 0 이상, 소비 승수는 0보다 큰 숫자여야 합니다.';
       return;
     }
 
@@ -197,16 +286,32 @@
     if (!activeCalc.valid) {
       el('simErrorBox').style.display = 'block';
       el('simErrorBox').textContent = costMode === 'budget'
-        ? '0 이상의 투입 예산과 0보다 큰 대안별 초기 전환비를 입력하세요.'
+        ? '0 이상의 투입 예산(만 원)과 0보다 큰 대안별 초기 전환비를 입력하세요.'
         : '전환 호수는 1 이상의 정수를 입력하세요.';
       return;
     }
     el('simErrorBox').style.display = 'none';
 
+    // Update each of the 3 Alternative Cards (with 5-year fiscal burden & budget remainder)
+    ['A', 'B', 'C'].forEach(k => {
+      const p = scenarios[k];
+      const c = computeUnitsForScenario(p, costMode, rawUnits, budgetMan, custom, capEnabled);
+      const u = c.valid ? c.units : 0;
+      const initM = u * p.initCostMan;
+      const opM = u * (Number.isFinite(p.opCostMan) ? p.opCostMan : 0);
+      const fiveYrM = initM + opM * 5;
+      const remTxt = costMode === 'budget' ? ` · 잔액 ${LP.fmtMan(c.budgetRemainderMan)}` : '';
+      const sumEl = el(`altSum${k}`);
+      if (sumEl) {
+        sumEl.innerHTML = `전환 <strong>${LP.fmt(u)}호</strong>${remTxt}<br>초기 ${LP.fmtMan(initM)} · <strong>5년 누적 재정부담 ${LP.fmtMan(fiveYrM)}</strong>`;
+      }
+    });
+
     const units = activeCalc.units;
     const initTotalMan = units * activeScn.initCostMan;
     const opTotalMan = units * (Number.isFinite(activeScn.opCostMan) ? activeScn.opCostMan : 0);
-    const rows = LP.estimateRows(activeScn, units, occRate, perVisitSpend);
+    const fiveYearTotalMan = initTotalMan + opTotalMan * 5;
+    const rows = LP.estimateRows(activeScn, units, occRate, perVisitSpendMan);
     const baseRow = rows[1];
 
     // Save state
@@ -218,129 +323,101 @@
       units: costMode === 'units' ? rawUnits : units,
       budgetMan,
       occRate,
-      perVisitSpend,
+      perVisitSpendMan,
       capToCandidate: capEnabled,
+      feasibilityChecks: checks,
       scenarios
     });
     LP.renderNavStatus(regions);
 
     const pctUnocc = region.unoccupied_housing > 0 ? ((units / region.unoccupied_housing) * 100).toFixed(2) : '—';
     const capNote = activeCalc.capped
-      ? ` [확정 후보주택 ${LP.fmt(custom.candidateUnits)}동 상한 적용됨]`
-      : (custom && units > custom.candidateUnits ? ` ※ 주의: 산출 호수(${LP.fmt(units)}호)가 확정 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.` : '');
+      ? ` [보유 후보주택 ${LP.fmt(custom.candidateUnits)}동 상한 적용됨]`
+      : (custom && units > custom.candidateUnits ? ` ※ 주의: 산출 호수(${LP.fmt(units)}호)가 보유 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.` : '');
+    const remNote = costMode === 'budget' ? ` · 예산 잔액 ${LP.fmtMan(activeCalc.budgetRemainderMan)}` : '';
     const capacityAlert = baseRow.capacityWarn
-      ? ' ※ 물리적 수용 한계 주의: 연간 방문 인회가 연간 가동 객실일수의 2배를 초과합니다.'
+      ? ` ※ 물리적 수용 한계 주의: 연간 방문 횟수가 ${activeScn.capacityLabel}의 2배를 초과합니다.`
       : '';
 
-    const costNoteText = `전환 규모 ${LP.fmt(units)}호(미거주주택 대비 ${pctUnocc}%) · 초기 전환비 ${LP.fmt(initTotalMan)}만 원(${LP.fmtDec(initTotalMan / 10000, 2)}억 원) + 연간 운영비 ${LP.fmt(opTotalMan)}만 원(${LP.fmtDec(opTotalMan / 10000, 2)}억 원) · ${activeScn.costNote}${capNote}${capacityAlert}`;
+    const costNoteText = `[${activeScn.name}] 전환 ${LP.fmt(units)}호(미거주주택 대비 ${pctUnocc}%)${remNote} · 초기 전환비 ${LP.fmtMan(initTotalMan)} + 연 운영비 ${LP.fmtMan(opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMan(fiveYearTotalMan)} (물가·할인율 미반영)${capNote}${capacityAlert}`;
     el('costNote').textContent = costNoteText;
 
-    // KPIs
+    // P0-06 & P1-04 KPIs
+    el('resUnitsLabel').innerHTML = `<span>전환 규모 · ${LP.escapeHtml(activeScn.capacityLabel)}</span> ${LP.certBadge('calc')}`;
     el('resUnits').textContent = `${LP.fmt(units)}호`;
-    el('resUnitsSub').textContent = `연간 가동 객실일수 ${LP.fmt(baseRow.activeRoomDays)}일 (가동률 ${occRate}%)`;
-    el('resVisits').textContent = `${LP.fmt(baseRow.visits)}인회`;
-    el('resVisitsSub').textContent = `보수 ${LP.fmt(rows[0].visits)} ~ 낙관 ${LP.fmt(rows[2].visits)} (중복 포함)`;
-    el('resSettlers').textContent = `${LP.fmt(baseRow.settlers)}명`;
-    el('resSettlersSub').textContent = `보수 ${LP.fmt(rows[0].settlers)} ~ 낙관 ${LP.fmt(rows[2].settlers)} (방문과 비합산)`;
-    el('resSpend').textContent = `${LP.fmtEok(baseRow.spend)}억 원`;
+    el('resUnitsSub').textContent = `${LP.fmt(baseRow.activeDays)} ${activeScn.capacityUnit} (가동률 ${occRate}%)`;
 
-    if (initTotalMan > 0) {
-      const ratio = baseRow.spend / (initTotalMan * 10000);
-      el('resEfficiency').textContent = `초기비 1억 원당 연 ${LP.fmtDec(ratio, 2)}억 원 소비 추정`;
-    } else {
-      el('resEfficiency').textContent = '초기 전환비 미입력';
-    }
+    el('resFiscal').textContent = LP.fmtMan(fiveYearTotalMan);
+    el('resFiscalSub').textContent = `초기 ${LP.fmtMan(initTotalMan)} + 5년 운영 ${LP.fmtMan(opTotalMan * 5)} (단순합계)`;
 
-    // 3-Alternative Fair Comparison Table (each using its own initCostMan & opCostMan!)
-    const compBody = el('compareAllBody');
-    compBody.innerHTML = ['A', 'B', 'C'].map(k => {
+    el('resVisits').textContent = `${LP.fmt(baseRow.visits)}회`;
+    el('resVisitsSub').textContent = `보수 ${LP.fmt(rows[0].visits)} ~ 낙관 ${LP.fmt(rows[2].visits)}회 (중복 포함 · 정착 ${LP.fmt(baseRow.settlers)}명 별도)`;
+
+    // P0-07: 방문 관련 소비 추정액 (ROI/순증 소비 오인 방지)
+    el('resSpend').textContent = LP.fmtMan(baseRow.spendMan);
+    el('resEfficiency').textContent = '순증 소비·지자체 세수·투자수익률(ROI)이 아닌 참고 추정치';
+
+    // P1-09: Comparison Table (shows comparison mode, remainder, 5-yr fiscal burden, separate spend axis)
+    el('compareModeBadge').textContent = costMode === 'budget'
+      ? `동일 예산(${LP.fmtMan(budgetMan)}) 기준 비교`
+      : `동일 규모(${LP.fmt(rawUnits)}호) 기준 비교`;
+
+    el('compareAllBody').innerHTML = ['A', 'B', 'C'].map(k => {
       const p = scenarios[k];
       const cCalc = computeUnitsForScenario(p, costMode, rawUnits, budgetMan, custom, capEnabled);
       const u = cCalc.valid ? cCalc.units : 0;
       const initM = u * p.initCostMan;
       const opM = u * (Number.isFinite(p.opCostMan) ? p.opCostMan : 0);
-      const r3 = LP.estimateRows(p, u, occRate, perVisitSpend);
+      const fiveM = initM + opM * 5;
+      const r3 = LP.estimateRows(p, u, occRate, perVisitSpendMan);
       const mid = r3[1];
-      const eff = initM > 0 ? `${LP.fmtDec(mid.spend / (initM * 10000), 2)}배` : '—';
       const isRec = k === diag.recommendedKey;
       return `
         <tr class="${k === activeKey ? 'row-highlight' : ''}">
           <td>
             <strong>${LP.escapeHtml(p.short)}</strong>
-            ${isRec ? '<span class="badge badge-accent" style="margin-left:4px;">데이터 진단 1순위</span>' : ''}
-            <br><small style="color:#4b6359;">초기 ${LP.fmt(p.initCostMan)}만/호 · 운영 ${LP.fmt(p.opCostMan)}만/호·년 · 월 ${p.monthlyVisitorsPerUnit}인회 · 정착 ${p.residentGainPerUnit}</small>
+            ${isRec ? '<span class="badge badge-accent" style="margin-left:4px;">우선 후보</span>' : ''}
+            <br><small style="color:#5c634d;">호당 초기 ${LP.fmtMan(p.initCostMan)} · 연운영 ${LP.fmtMan(p.opCostMan)}</small>
           </td>
-          <td class="num">${LP.fmt(u)}호</td>
-          <td class="num">${LP.fmtDec(initM / 10000, 2)}억<br><small style="color:#4b6359;">(연운영 ${LP.fmtDec(opM / 10000, 2)}억)</small></td>
-          <td class="num">${LP.fmt(mid.visits)}인회</td>
+          <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">잔액 ${LP.fmtMan(cCalc.budgetRemainderMan)}</small>` : ''}</td>
+          <td class="num">${LP.fmtMan(initM)}<br><small style="color:#5c634d;">연운영 ${LP.fmtMan(opM)}</small></td>
+          <td class="num"><strong>${LP.fmtMan(fiveM)}</strong></td>
+          <td class="num">${LP.fmt(mid.visits)}회</td>
           <td class="num">${LP.fmt(mid.settlers)}명</td>
-          <td class="num">${LP.fmtEok(mid.spend)}억 원</td>
-          <td class="num">${eff}</td>
+          <td class="num">${LP.fmtMan(mid.spendMan)}</td>
         </tr>
       `;
     }).join('');
 
-    // Sensitivity Table
+    // Sensitivity Table (Facility-specific capacity header)
+    el('sensCapHeader').textContent = activeScn.capacityLabel;
     el('sensitivityBody').innerHTML = rows.map((r, i) => `
       <tr class="${i === 1 ? 'row-highlight' : ''}">
         <td>${r.label}</td>
         <td class="num">${r.occ}%</td>
-        <td class="num">${LP.fmt(r.activeRoomDays)}일</td>
-        <td class="num">${LP.fmt(r.visits)}</td>
-        <td class="num">${LP.fmt(r.settlers)}</td>
-        <td class="num">${LP.fmtEok(r.spend)}</td>
+        <td class="num">${LP.fmt(r.activeDays)} ${activeScn.capacityUnit}</td>
+        <td class="num">${LP.fmt(r.visits)}회</td>
+        <td class="num">${LP.fmt(r.settlers)}명</td>
+        <td class="num">${LP.fmtMan(r.spendMan)}</td>
       </tr>
     `).join('');
 
-    // Chart.js (Zero-lag update('none'))
-    const ctx = el('simChart').getContext('2d');
-    const chartVisits = rows.map(r => r.visits);
-    const chartSpendEok = rows.map(r => Number((r.spend / 1e8).toFixed(2)));
-    if (!simChart) {
-      simChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: rows.map(r => `${r.label} (${r.occ}%)`),
-          datasets: [
-            {
-              label: '연간 방문 연인원 (인회)',
-              data: chartVisits,
-              backgroundColor: 'rgba(33, 96, 73, 0.82)',
-              borderRadius: 6,
-              yAxisID: 'y'
-            },
-            {
-              label: '연간 추가 소비 추정 (억 원)',
-              data: chartSpendEok,
-              backgroundColor: 'rgba(139, 111, 78, 0.82)',
-              borderRadius: 6,
-              yAxisID: 'y1'
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
-          scales: {
-            y: { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: '방문 인회' } },
-            y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: '추가 소비 (억 원)' } }
-          }
-        }
-      });
-    } else {
-      simChart.data.labels = rows.map(r => `${r.label} (${r.occ}%)`);
-      simChart.data.datasets[0].data = chartVisits;
-      simChart.data.datasets[1].data = chartSpendEok;
-      simChart.update('none');
-    }
+    // Native Zero-CDN SVG Chart (Never fails!)
+    const chartSvg = CH.renderSensitivityBarChart(el('simChartBox'), rows);
 
-    const goalSeekRes = runGoalSeek(activeScn, occRate, costMode === 'budget' ? budgetMan : initTotalMan, custom);
+    // Goal-Seek
+    const goalSeekRes = runGoalSeek(activeScn, occRate, costMode === 'budget' ? budgetMan : initTotalMan, custom, capEnabled);
+
+    // P1-08: Feasibility Review Status
+    const hasBudgetIssue = units === 0 || (costMode === 'budget' && budgetMan < activeScn.initCostMan);
+    const feas = LP.evaluateFeasibilityStatus(checks, hasBudgetIssue);
+    el('feasibilityStatusBox').innerHTML =
+      `<span class="badge ${feas.cls}" style="font-size:13px;padding:4px 12px;">사전검토 상태: ${LP.escapeHtml(feas.label)}</span> ` +
+      `<span style="margin-left:8px;font-size:13.5px;">${LP.escapeHtml(feas.action)}</span>`;
 
     // Save snapshot for report.html
     try {
-      const chartImg = simChart ? simChart.toBase64Image() : null;
-      localStorage.setItem('localPivot_lastSim_v3', JSON.stringify({
+      localStorage.setItem('localPivot_lastSim_v5', JSON.stringify({
         regionCode: code,
         regionName: region.full_name,
         sigunguName: region.sigungu_name,
@@ -350,24 +427,27 @@
         scenarioParams: activeScn,
         costMode,
         units,
+        budgetRemainderMan: activeCalc.budgetRemainderMan,
         initCostMan: activeScn.initCostMan,
         opCostMan: activeScn.opCostMan,
         initTotalMan,
         opTotalMan,
+        fiveYearTotalMan,
         budgetMan,
         occRate,
-        perVisitSpend,
+        perVisitSpendMan,
         rows,
         costNote: costNoteText,
         diagnosis: diag,
         goalSeek: goalSeekRes,
+        feasibility: { checks, status: feas },
         customData: custom,
-        chartImg
+        chartSvg
       }));
     } catch {}
   }
 
-  const debouncedRun = LP.debounce(runSimulation, 120);
+  const debouncedRun = LP.debounce(runSimulation, 100);
 
   try {
     regions = await LP.fetchCachedJSON('data/regions_89_master.json');
@@ -387,59 +467,98 @@
     sel.value = regions[state.regionCode] ? state.regionCode : '43800';
     el('simMonthSelect').value = state.monthKey || 'avg';
     el('scenarioSelect').value = state.scenarioKey || 'A';
-    el('costMode').value = state.costMode || 'units';
+    el('costMode').value = state.costMode || 'budget';
     el('inputUnits').value = state.units ?? 10;
     el('budget').value = state.budgetMan ?? 80000;
     el('occRate').value = state.occRate ?? 55;
-    el('perVisitSpend').value = state.perVisitSpend ?? 50000;
+    el('perVisitSpendMan').value = state.perVisitSpendMan ?? 5.0;
     el('capCandidateCheck').checked = Boolean(state.capToCandidate);
+
+    const fc = state.feasibilityChecks || {};
+    el('chkHousing').checked = Boolean(fc.housingSecured);
+    el('chkConsent').checked = Boolean(fc.ownerConsent);
+    el('chkSafety').checked = Boolean(fc.safetyCheck);
+    el('chkLegal').checked = Boolean(fc.legalPermits);
+    el('chkOperator').checked = Boolean(fc.operatorReady);
+    el('chkOpBudget').checked = Boolean(fc.opBudgetReady);
 
     ['A', 'B', 'C'].forEach(k => {
       el(`initCost${k}`).value = state.scenarios[k].initCostMan;
       el(`opCost${k}`).value = state.scenarios[k].opCostMan;
+      const card = el(`altCard${k}`);
+      if (card) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('input[type="number"], button')) return;
+          selectActiveScenario(k);
+        });
+      }
     });
-    syncScenarioDetailInputs(el('scenarioSelect').value);
 
-    // Event bindings
-    ['simRegionSelect', 'simMonthSelect', 'costMode', 'capCandidateCheck', 'goalType'].forEach(id => {
+    ['simRegionSelect', 'simMonthSelect', 'costMode', 'capCandidateCheck', 'goalType',
+     'chkHousing', 'chkConsent', 'chkSafety', 'chkLegal', 'chkOperator', 'chkOpBudget'].forEach(id => {
       el(id).addEventListener('change', runSimulation);
     });
-    el('scenarioSelect').addEventListener('change', () => {
-      syncScenarioDetailInputs(el('scenarioSelect').value);
-      runSimulation();
-    });
-    ['inputUnits', 'budget', 'occRate', 'perVisitSpend', 'initCostA', 'opCostA', 'initCostB', 'opCostB', 'initCostC', 'opCostC', 'paramMonthlyVisits', 'paramResidentGain', 'paramSpendMult', 'goalTarget'].forEach(id => {
+    el('scenarioSelect').addEventListener('change', () => selectActiveScenario(el('scenarioSelect').value));
+
+    ['inputUnits', 'budget', 'occRate', 'perVisitSpendMan', 'initCostA', 'opCostA', 'initCostB', 'opCostB', 'initCostC', 'opCostC', 'paramMonthlyVisits', 'paramResidentGain', 'paramSpendMult', 'goalTarget'].forEach(id => {
       el(id).addEventListener('input', debouncedRun);
     });
 
-    // Verified public notice presets (only for C. 귀농·귀촌 정착)
-    document.querySelectorAll('.preset-c-btn').forEach(btn => {
+    document.querySelectorAll('.quick-preset-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        el('initCostC').value = btn.dataset.cost;
-        el('scenarioSelect').value = 'C';
-        syncScenarioDetailInputs('C');
+        const mode = btn.dataset.mode;
+        el('costMode').value = mode;
+        if (mode === 'units') el('inputUnits').value = btn.dataset.val;
+        else el('budget').value = btn.dataset.val;
         runSimulation();
+      });
+    });
+
+    document.querySelectorAll('.preset-c-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        el('initCostC').value = btn.dataset.cost;
+        selectActiveScenario('C');
       });
     });
 
     el('resetParamsBtn').addEventListener('click', () => {
       const def = JSON.parse(JSON.stringify(LP.DEFAULT_SCENARIOS));
-      LP.setState({ scenarios: def, perVisitSpend: 50000 });
+      LP.setState({ scenarios: def, perVisitSpendMan: 5.0 });
       ['A', 'B', 'C'].forEach(k => {
         el(`initCost${k}`).value = def[k].initCostMan;
         el(`opCost${k}`).value = def[k].opCostMan;
       });
-      el('perVisitSpend').value = 50000;
+      el('perVisitSpendMan').value = 5.0;
       syncScenarioDetailInputs(el('scenarioSelect').value);
       runSimulation();
+    });
+
+    // Multi-row CSV row switcher
+    el('csvRowSelect').addEventListener('change', (e) => {
+      const custom = LP.getCustomData();
+      if (!custom || !custom.allRows) return;
+      const idx = Number(e.target.value);
+      const chosen = custom.allRows[idx];
+      if (!chosen) return;
+      const updated = { ...chosen, allRows: custom.allRows, selectedIndex: idx };
+      LP.setCustomData(updated);
+      syncCustomBanner();
+      applyCustomToInputs(updated);
     });
 
     // Uploader bindings
     el('downloadTemplateBtn').addEventListener('click', () => UP.downloadTemplate());
     const fileInput = el('csvFileInput');
     const dropzone = el('csvDropzone');
-
     dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
     dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
     dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
     dropzone.addEventListener('drop', (e) => {
@@ -470,14 +589,40 @@
     el('resetCustomBtn').addEventListener('click', () => {
       LP.setCustomData(null);
       el('uploadErrorBox').style.display = 'none';
-      el('capCandidateCheck').checked = false;
+      const defScn = JSON.parse(JSON.stringify(LP.DEFAULT_SCENARIOS));
+      const defSt = LP.DEFAULT_STATE;
+      ['A', 'B', 'C'].forEach(k => {
+        el(`initCost${k}`).value = defScn[k].initCostMan;
+        el(`opCost${k}`).value = defScn[k].opCostMan;
+      });
+      el('costMode').value = defSt.costMode;
+      el('budget').value = defSt.budgetMan;
+      el('inputUnits').value = defSt.units;
+      el('occRate').value = defSt.occRate;
+      el('perVisitSpendMan').value = defSt.perVisitSpendMan;
+      el('capCandidateCheck').checked = defSt.capToCandidate;
+      LP.setState({
+        scenarios: defScn,
+        costMode: defSt.costMode,
+        budgetMan: defSt.budgetMan,
+        units: defSt.units,
+        occRate: defSt.occRate,
+        perVisitSpendMan: defSt.perVisitSpendMan,
+        capToCandidate: defSt.capToCandidate
+      });
+      syncScenarioDetailInputs(el('scenarioSelect').value);
       syncCustomBanner();
       runSimulation();
     });
 
     syncCustomBanner();
-    runSimulation();
+    selectActiveScenario(state.scenarioKey || 'A');
   } catch (err) {
+    const errBox = el('simErrorBox');
+    if (errBox) {
+      errBox.style.display = 'block';
+      errBox.textContent = `초기화 오류: ${err.message} (브라우저 강력 새로고침 Ctrl+Shift+R 또는 data/ 폴더 업로드 여부를 확인하세요)`;
+    }
     console.error(err);
   }
 })();

@@ -1,28 +1,63 @@
 /**
- * report.html [4. 정책브리핑 · 보고서] 전용 스크립트
- * - 5단계 정책 브리핑 + 현장 사전점검 체크리스트 + CSV 저장 + 차트 포함 A4 보고서 출력
+ * report.html [4. 보고서 출력] 전용 스크립트 (P1-07, P1-08 반영)
+ * - 결재란 포함 A4 1페이지 인쇄/PDF + 한글(HWP) 친화 표 복사 + CSV 저장
  */
 (async () => {
   const LP = window.LocalPivot;
+  const CH = window.LocalPivotCharts;
+  LP.initOnboardingGuide(false);
+
   let regions = {};
   let sim = null;
 
   function loadSimSnapshot() {
-    try {
-      const raw = localStorage.getItem('localPivot_lastSim_v3');
-      if (raw) return JSON.parse(raw);
-    } catch {}
     const st = LP.getState();
+    const custom = LP.getCustomData();
+    const activeScnKey = st.scenarioKey || 'A';
+    try {
+      const raw = localStorage.getItem('localPivot_lastSim_v5');
+      if (raw) {
+        const snap = JSON.parse(raw);
+        const sameCustom = Boolean(snap.customData) === Boolean(custom) && (
+          !custom || (
+            snap.customData.regionName === custom.regionName &&
+            snap.customData.candidateUnits === custom.candidateUnits &&
+            snap.customData.budgetMan === custom.budgetMan &&
+            snap.customData.occRate === custom.occRate
+          )
+        );
+        if (
+          snap.regionCode === st.regionCode &&
+          snap.monthKey === st.monthKey &&
+          snap.scenarioKey === activeScnKey &&
+          snap.costMode === st.costMode &&
+          snap.budgetMan === st.budgetMan &&
+          snap.occRate === st.occRate &&
+          snap.perVisitSpendMan === st.perVisitSpendMan &&
+          sameCustom
+        ) {
+          return snap;
+        }
+      }
+    } catch {}
     const r = regions[st.regionCode] || regions['43800'];
     if (!r) return null;
-    const scn = st.scenarios[st.scenarioKey || 'A'];
-    const units = st.costMode === 'budget' && scn.initCostMan > 0
+    const scn = st.scenarios[activeScnKey] || st.scenarios.A;
+    let units = st.costMode === 'budget' && scn.initCostMan > 0
       ? Math.floor(st.budgetMan / scn.initCostMan)
       : st.units;
-    const rows = LP.estimateRows(scn, units, st.occRate, st.perVisitSpend);
+    if (custom && st.capToCandidate && units > custom.candidateUnits) {
+      units = custom.candidateUnits;
+    }
+    const budgetRemainderMan = st.costMode === 'budget' ? Math.max(0, st.budgetMan - units * scn.initCostMan) : 0;
+    const rows = LP.estimateRows(scn, units, st.occRate, st.perVisitSpendMan);
     const initTotalMan = units * scn.initCostMan;
-    const opTotalMan = units * scn.opCostMan;
+    const opCostSafe = Math.max(0, Number(scn.opCostMan) || 0);
+    const opTotalMan = units * opCostSafe;
+    const fiveYearTotalMan = initTotalMan + opTotalMan * 5;
     const diag = LP.diagnoseRegion(r, regions);
+    const hasBudgetIssue = units === 0 || (st.costMode === 'budget' && st.budgetMan < scn.initCostMan);
+    const feasStatus = LP.evaluateFeasibilityStatus(st.feasibilityChecks, hasBudgetIssue);
     return {
       regionCode: r.adm_cd,
       regionName: r.full_name,
@@ -33,42 +68,29 @@
       scenarioParams: scn,
       costMode: st.costMode,
       units,
+      budgetRemainderMan,
       initCostMan: scn.initCostMan,
-      opCostMan: scn.opCostMan,
+      opCostMan: opCostSafe,
       initTotalMan,
       opTotalMan,
+      fiveYearTotalMan,
       budgetMan: st.budgetMan,
       occRate: st.occRate,
-      perVisitSpend: st.perVisitSpend,
+      perVisitSpendMan: st.perVisitSpendMan,
       rows,
-      costNote: `전환 규모 ${LP.fmt(units)}호 · 초기 전환비 ${LP.fmt(initTotalMan)}만 원 + 연간 운영비 ${LP.fmt(opTotalMan)}만 원 · ${scn.costNote}`,
+      costNote: `[${scn.name}] 전환 ${LP.fmt(units)}호 · 초기 전환비 ${LP.fmtMan(initTotalMan)} + 연 운영비 ${LP.fmtMan(opTotalMan)} → 5년 누적 재정부담 ${LP.fmtMan(fiveYearTotalMan)}`,
       diagnosis: diag,
       goalSeek: null,
-      customData: LP.getCustomData(),
-      chartImg: null
+      feasibility: { checks: st.feasibilityChecks, status: feasStatus },
+      customData: custom,
+      chartSvg: null
     };
   }
 
-  function buildFallbackSvgChart(rows) {
-    const maxV = Math.max(1, ...rows.map(r => r.visits));
-    const maxS = Math.max(0.1, ...rows.map(r => r.spend / 1e8));
-    const bars = rows.map((r, i) => {
-      const x = 60 + i * 150;
-      const hV = Math.round((r.visits / maxV) * 110);
-      const hS = Math.round(((r.spend / 1e8) / maxS) * 110);
-      return `
-        <rect x="${x}" y="${140 - hV}" width="36" height="${hV}" fill="#216049" rx="3" />
-        <text x="${x + 18}" y="${135 - hV}" font-size="9" text-anchor="middle" fill="#182f27">${LP.fmt(r.visits)}</text>
-        <rect x="${x + 42}" y="${140 - hS}" width="36" height="${hS}" fill="#8b6f4e" rx="3" />
-        <text x="${x + 60}" y="${135 - hS}" font-size="9" text-anchor="middle" fill="#182f27">${LP.fmtEok(r.spend)}억</text>
-        <text x="${x + 39}" y="156" font-size="10" text-anchor="middle" fill="#182f27">${r.label} (${r.occ}%)</text>
-      `;
-    }).join('');
-    return `<svg viewBox="0 0 520 175" style="width:100%;max-width:480px;border:1px solid #cfdbd1;border-radius:6px;background:#fafcf9;">
-      <line x1="40" y1="140" x2="490" y2="140" stroke="#94a3b8" stroke-width="1" />
-      ${bars}
-      <text x="260" y="170" font-size="9" text-anchor="middle" fill="#4b6359">녹색: 연간 방문(인회) | 갈색: 연간 추가 소비 추정(억 원)</text>
-    </svg>`;
+  function getChartSvg() {
+    if (sim.chartSvg) return sim.chartSvg;
+    const tmp = document.createElement('div');
+    return CH.renderSensitivityBarChart(tmp, sim.rows);
   }
 
   function renderBriefing() {
@@ -77,43 +99,48 @@
     const scn = sim.scenarioParams;
     const period = LP.periodLabel(sim.monthKey);
     const dataSourceMode = sim.customData
-      ? `지자체 담당자 로컬 업로드 내부 데이터 반영 (${LP.escapeHtml(sim.customData.regionName)}, ${LP.escapeHtml(sim.customData.uploadedAt)})`
-      : '공개자료 및 사용자 조정 가능 예시 가정값 기반 사전검토';
+      ? `[실측] 자체 데이터 반영 (${LP.escapeHtml(sim.customData.regionName)})`
+      : '[공식·가정] 공개자료 및 예시 가정값 기준';
+    const feas = sim.feasibility?.status || LP.evaluateFeasibilityStatus({}, false);
 
     document.getElementById('briefHeaderMeta').innerHTML =
-      `대상지: <strong>${LP.escapeHtml(sim.regionName)}</strong> &nbsp;|&nbsp; 선택 대안: <strong>${LP.escapeHtml(sim.scenarioName)}</strong> &nbsp;|&nbsp; 데이터 모드: <span class="badge ${sim.customData ? 'badge-wood' : 'badge-accent'}">${dataSourceMode}</span>`;
+      `대상지: <strong>${LP.escapeHtml(sim.regionName)}</strong> &nbsp;|&nbsp; 대안: <strong>${LP.escapeHtml(sim.scenarioName)}</strong> &nbsp;|&nbsp; ` +
+      `<span class="badge ${sim.customData ? 'badge-earth' : 'badge-accent'}">${dataSourceMode}</span> &nbsp;` +
+      `<span class="badge ${feas.cls}">사전검토 상태: ${LP.escapeHtml(feas.label)}</span>`;
 
     const diagText = sim.diagnosis
-      ? ` 89개 인구감소지역 중 데이터 진단 유형은 '${sim.diagnosis.typeLabel}'이며, 1차 우선 검토 대안은 '${sim.diagnosis.recommendedText}'입니다.`
+      ? ` 89개 지자체 상대 진단 유형은 '${sim.diagnosis.typeLabel}'이며, 우선 검토 후보는 '${sim.diagnosis.recommendedText}'입니다.`
       : '';
 
     document.getElementById('sec01Text').textContent =
-      `${region.full_name}의 소멸위험지수는 ${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03 기준), 통계청 미거주주택은 ${LP.fmt(region.unoccupied_housing)}호(${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025 기준)입니다. ${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(등록인구 대비 ${LP.fmtDec(lp.stay_ratio, 2)}배), 월간 1인당 카드소비액은 ${LP.fmt(lp.spend_per_person)}원입니다.${diagText} 단, 통계청 미거주주택은 현장 빈집 실태조사 및 실제 사업 가능 물량과 엄격히 구분합니다.`;
+      `[공식] ${region.full_name}의 소멸위험지수는 ${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03), 통계청 미거주주택은 ${LP.fmt(region.unoccupied_housing)}호(${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025)입니다. ${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 월간 1인당 카드소비액은 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}입니다.${diagText}`;
 
     document.getElementById('sec02Text').textContent =
-      `검토 대안은 '${sim.scenarioName}'이며, ${sim.costMode === 'budget' ? '투입 예산 기준' : '전환 호수 기준'}으로 ${LP.fmt(sim.units)}호 전환을 가정했습니다. ${sim.costNote} 실제 공종별 계약·정산 범위(집기·임차·매입 포함 여부)와 지방비·자부담 분담 비율은 실시설계 및 예산 협의 후 확정해야 합니다.`;
+      `[산출·가정] 검토 대안은 '${sim.scenarioName}'이며 ${sim.costMode === 'budget' ? `동일 예산(${LP.fmtMan(sim.budgetMan)}) 기준` : '전환 호수 기준'} ${LP.fmt(sim.units)}호 전환을 가정했습니다. 초기 전환비 ${LP.fmtMan(sim.initTotalMan)}(호당 ${LP.fmtMan(sim.initCostMan)}) + 연간 운영비 ${LP.fmtMan(sim.opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMan(sim.fiveYearTotalMan)}(물가·할인율 미반영).`;
 
+    document.getElementById('briefCapHeader').textContent = scn.capacityLabel;
     document.getElementById('briefSensBody').innerHTML = sim.rows.map((r, i) => `
       <tr class="${i === 1 ? 'row-highlight' : ''}">
         <td>${r.label}</td>
         <td class="num">${r.occ}%</td>
-        <td class="num">${LP.fmt(r.activeRoomDays)}일</td>
-        <td class="num">${LP.fmt(r.visits)}인회</td>
+        <td class="num">${LP.fmt(r.activeDays)} ${scn.capacityUnit}</td>
+        <td class="num">${LP.fmt(r.visits)}회</td>
         <td class="num">${LP.fmt(r.settlers)}명</td>
-        <td class="num">${LP.fmtEok(r.spend)}억 원</td>
+        <td class="num">${LP.fmtMan(r.spendMan)}</td>
       </tr>
     `).join('');
 
     document.getElementById('sec04Text').textContent =
-      `적용 모델 계수(사용자 수정 가능): 호당 월 방문 ${scn.monthlyVisitorsPerUnit}인회, 호당 정착 계수 ${scn.residentGainPerUnit}, 1회 방문당 추정 소비액 ${LP.fmt(sim.perVisitSpend)}원, 소비 승수 ${scn.spendMultiplier}배. 연간 방문 인회는 중복 방문을 포함하며 순증 방문을 검증하지 않았습니다. 방문 인회와 신규 정착 인원은 단위가 달라 합산하지 않으며, 본 자료는 예산 심의 전 사전검토용 참고자료입니다.`;
+      `[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 호당 정착 ${scn.residentGainPerUnit}명, 1회 방문당 추정 소비액 ${LP.fmtMan(sim.perVisitSpendMan, 1)}, 소비 승수 ${scn.spendMultiplier}배(전국 공통 가정). 방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률(ROI)이 아닙니다. 사전검토 상태('${feas.label}')는 자체 점검 결과이며 공식 인허가·승인이 아닙니다.`;
 
     document.getElementById('kpiTargetItem').textContent =
-      `성과관리 지표: ${scn.kpiText}를 사업 착수 전 기준선(Baseline)과 함께 정기 집계`;
+      `성과관리 지표: ${scn.kpiText}를 사업 전 기준선과 함께 정기 집계`;
   }
 
   function exportCSV() {
-    const headers = ['대상지', '사업유형', '데이터모드', '가정', '가동률(%)', '전환호수', '연간가동객실일수', '연간방문(인회)', '신규정착(명)', '추가소비(원)'];
-    const mode = sim.customData ? '내부데이터업로드' : '공개공고_가정';
+    const scn = sim.scenarioParams;
+    const headers = ['대상지', '사업유형', '데이터기준', '시나리오', '가동률(%)', '전환호수', scn.capacityLabel, '연간방문(회)', '신규정착(명)', '방문관련소비추정(만 원)', '5년누적재정부담(만 원)'];
+    const mode = sim.customData ? '자체데이터[실측]' : '공개공고[가정]';
     const lines = [headers.join(',')].concat(
       sim.rows.map(r => [
         `"${sim.regionName}"`,
@@ -122,100 +149,119 @@
         r.label,
         r.occ,
         sim.units,
-        r.activeRoomDays,
+        r.activeDays,
         r.visits,
         r.settlers,
-        r.spend
+        r.spendMan,
+        sim.fiveYearTotalMan
       ].join(','))
     );
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `LocalPivot_${sim.sigunguName}_민감도분석.csv`;
+    a.download = `LocalPivot_${sim.sigunguName}_사전검토.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  function buildHwpTabText() {
+    const scn = sim.scenarioParams;
+    const feas = sim.feasibility?.status?.label || '추가 실사 필요';
+    const lines = [
+      `[Local Pivot 빈집 재생 사전검토 요약표]`,
+      `대상지\t${sim.regionName}\t검토 대안\t${sim.scenarioName}`,
+      `전환 호수\t${LP.fmt(sim.units)}호\t사전검토 상태\t${feas}`,
+      `초기 전환비\t${LP.fmtMan(sim.initTotalMan)}\t연간 운영비\t${LP.fmtMan(sim.opTotalMan)}`,
+      `5년 누적 재정부담\t${LP.fmtMan(sim.fiveYearTotalMan)}\t기준 가동률\t${sim.occRate}%`,
+      ``,
+      `구분\t가동률\t${scn.capacityLabel}\t연간 방문(회)\t신규 정착(명)\t방문 관련 소비 추정(만 원)`,
+      ...sim.rows.map(r => `${r.label}\t${r.occ}%\t${LP.fmt(r.activeDays)} ${scn.capacityUnit}\t${LP.fmt(r.visits)}회\t${LP.fmt(r.settlers)}명\t${LP.fmtMan(r.spendMan)}`),
+      ``,
+      `※ 본 수치는 [가정] 기반 사전검토 추정치이며 순증 소비·투자수익률(ROI)을 보장하지 않습니다.`
+    ];
+    return lines.join('\n');
   }
 
   function buildA4ReportHTML() {
     const region = regions[sim.regionCode];
     const lp = region.living_pop[sim.monthKey] || region.living_pop.avg;
     const scn = sim.scenarioParams;
-    const today = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long' }).format(new Date());
+    const feas = sim.feasibility?.status || LP.evaluateFeasibilityStatus({}, false);
+    const nowStr = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }).format(new Date());
     const dataSourceLine = sim.customData
-      ? `담당자 로컬 업로드 내부 데이터 반영 (${LP.escapeHtml(sim.customData.regionName)}, 확정 후보주택 ${LP.fmt(sim.customData.candidateUnits)}동, 호당 전환비 ${LP.fmt(sim.customData.unitCostMan)}만 원, 실측 가동률 ${sim.customData.occRate}%)`
-      : '공개자료·지자체 공고 참고치 및 사용자 조정 가능 예시 가정값 기반 사전검토';
-
-    const chartBlock = sim.chartImg
-      ? `<div style="margin:10px 0;text-align:center;"><img src="${sim.chartImg}" alt="가동률 민감도 차트" style="max-width:100%;max-height:210px;border:1px solid #cfdbd1;padding:6px;border-radius:6px;"></div>`
-      : `<div style="margin:10px 0;text-align:center;">${buildFallbackSvgChart(sim.rows)}</div>`;
+      ? `[실측] 자체 업로드 반영 (${LP.escapeHtml(sim.customData.regionName)}, 후보 ${LP.fmt(sim.customData.candidateUnits)}동, 가동률 ${sim.customData.occRate}%)`
+      : '[공식·가정] 공개자료·공고 참고치 및 전국 공통 예시 가정값 기준';
 
     const tableRows = sim.rows.map((r, i) => `
-      <tr style="${i === 1 ? 'background:#eaf4ee;font-weight:bold;' : ''}">
-        <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeRoomDays)}일</td><td>${LP.fmt(r.visits)}인회</td><td>${LP.fmt(r.settlers)}명</td><td>${LP.fmtEok(r.spend)}억 원</td>
+      <tr style="${i === 1 ? 'background:#eef2e5;font-weight:bold;' : ''}">
+        <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeDays)} ${LP.escapeHtml(scn.capacityUnit)}</td><td>${LP.fmt(r.visits)}회</td><td>${LP.fmt(r.settlers)}명</td><td>${LP.fmtMan(r.spendMan)}</td>
       </tr>
     `).join('');
 
-    const goalSeekLine = sim.goalSeek
-      ? `<li>목표 달성 역산 참고: 목표(${LP.fmt(sim.goalSeek.goalTarget)}${sim.goalSeek.goalType === 'visits' ? '인회' : '명'}) 달성 시 현재 가동률(${sim.occRate}%) 기준 최소 ${Number.isFinite(sim.goalSeek.reqUnitsAtOcc) ? LP.fmt(sim.goalSeek.reqUnitsAtOcc) + '호' : '산출 불가'} 필요</li>`
-      : '';
-
     return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>빈집 재생 시범사업 사전검토 보고서</title>
     <style>
-      @page{size:A4;margin:15mm} *{box-sizing:border-box}
-      body{font:10pt/1.52 'Malgun Gothic',system-ui,sans-serif;color:#182f27;background:#f3f6f1;margin:0}
-      main{max-width:210mm;background:#fff;margin:14px auto;padding:14mm;border:1px solid #cfdbd1}
-      h1{font-size:19pt;margin:.2em 0 .35em;color:#182f27}
-      h2{font-size:11.5pt;color:#216049;border-bottom:1.5px solid #216049;padding-bottom:3px;margin:1em 0 .4em;break-after:avoid}
-      .tag{color:#216049;font-weight:800;font-size:9pt;letter-spacing:.08em}
-      .meta{font-size:9.5pt;color:#4b6359;border-bottom:1px solid #cfdbd1;padding:4px 0;margin:0 0 6px}
-      ul{padding-left:1.3em;margin:.3em 0 .55em} li{margin:.16em 0}
-      table{width:100%;border-collapse:collapse;margin:6px 0;font-size:9.2pt}
-      th,td{border:1px solid #cfdbd1;padding:5px 6px;text-align:left} th{background:#eef3ec}
-      .print-bar{text-align:center;margin:12px 0}
-      .print-bar button{background:#216049;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:bold}
+      @page{size:A4;margin:12mm} *{box-sizing:border-box}
+      body{font:9.2pt/1.46 'Malgun Gothic',system-ui,sans-serif;color:#252c1b;background:#faf8f2;margin:0}
+      main{max-width:210mm;background:#fff;margin:10px auto;padding:11mm;border:1px solid #ddd8c8}
+      .top-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+      .approval{border-collapse:collapse;font-size:8.2pt;width:auto}
+      .approval th,.approval td{border:1px solid #8f967f;padding:2px 9px;text-align:center}
+      .approval td{height:32px;width:50px}
+      h1{font-size:16.5pt;margin:.1em 0 .25em;color:#252c1b}
+      h2{font-size:10.5pt;color:#556b2f;border-bottom:1.5px solid #556b2f;padding-bottom:2px;margin:.75em 0 .35em;break-after:avoid}
+      .tag{color:#556b2f;font-weight:800;font-size:8.5pt;letter-spacing:.06em;margin:0}
+      .meta{font-size:8.8pt;color:#5c634d;border-bottom:1px solid #ddd8c8;padding:3px 0;margin:0 0 4px}
+      ul{padding-left:1.25em;margin:.2em 0 .4em} li{margin:.12em 0}
+      table.data{width:100%;border-collapse:collapse;margin:5px 0;font-size:8.8pt}
+      table.data th,table.data td{border:1px solid #ddd8c8;padding:4px 6px;text-align:left} table.data th{background:#f3f0e6}
+      .svg-wrap{max-width:440px;margin:6px auto;border:1px solid #ddd8c8;border-radius:6px;padding:4px}
+      .print-bar{text-align:center;margin:10px 0}
+      .print-bar button{background:#556b2f;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:bold}
       @media print{body{background:#fff} main{margin:0;padding:0;border:none;max-width:none} .print-bar{display:none}}
     </style></head><body>
-    <div class="print-bar"><button onclick="window.print()">인쇄 / PDF 저장</button></div>
+    <div class="print-bar"><button onclick="window.print()">A4 인쇄 / PDF 저장</button></div>
     <main>
-      <p class="tag">LOCAL PIVOT / 지자체 내부 사전검토 보고서 초안</p>
-      <h1>빈집 재생 시범사업 사전검토 보고서</h1>
-      <p class="meta">대상지: ${LP.escapeHtml(sim.regionName)} &nbsp;|&nbsp; 검토 대안: ${LP.escapeHtml(sim.scenarioName)} &nbsp;|&nbsp; 작성일: ${today}</p>
-      <p class="meta">데이터 기준: ${dataSourceLine} &nbsp;|&nbsp; 작성 부서·담당자: ______________________</p>
+      <div class="top-header">
+        <div>
+          <p class="tag">LOCAL PIVOT / 지자체 내부 사전검토 보고서 (단위: 만 원 · 회 · 명)</p>
+          <h1>빈집 재생 시범사업 사전검토 보고서</h1>
+        </div>
+        <table class="approval">
+          <tr><th rowspan="2" style="width:20px;background:#f3f0e6;">결<br>재</th><th style="background:#f3f0e6;">담당</th><th style="background:#f3f0e6;">팀장</th><th style="background:#f3f0e6;">과장</th></tr>
+          <tr><td></td><td></td><td></td></tr>
+        </table>
+      </div>
+      <p class="meta">대상지: ${LP.escapeHtml(sim.regionName)} | 대안: ${LP.escapeHtml(sim.scenarioName)} | 사전검토 상태: <strong>${LP.escapeHtml(feas.label)}</strong> | 작성시각: ${nowStr}</p>
+      <p class="meta">데이터 기준: ${dataSourceLine}</p>
 
-      <h2>1. 검토 요지 및 대상지 데이터 진단</h2>
+      <h2>1. 대상지 현황 및 데이터 진단 [공식]</h2>
       <ul>
-        <li>소멸위험지수: ${LP.fmtDec(region.extinction_index, 4)} (${LP.escapeHtml(region.extinction_class)}, 2024.03 기준)</li>
-        <li>통계청 미거주주택: ${LP.fmt(region.unoccupied_housing)}호 (${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025 기준) — 현장 빈집 실태조사 및 사업 가능 물량과 별도 구분</li>
-        <li>체류인구 및 카드소비: ${LP.periodLabel(sim.monthKey)} 기준 체류인구 ${LP.fmt(lp.stay_pop)}명(등록인구 대비 ${LP.fmtDec(lp.stay_ratio, 2)}배), 월간 1인당 카드소비액 ${LP.fmt(lp.spend_per_person)}원</li>
-        ${sim.diagnosis ? `<li>89개 지자체 상대 진단: [${LP.escapeHtml(sim.diagnosis.typeLabel)}] → 1차 우선 검토 대안 '${LP.escapeHtml(sim.diagnosis.recommendedText)}'</li>` : ''}
+        <li>소멸위험지수: ${LP.fmtDec(region.extinction_index, 4)} (${LP.escapeHtml(region.extinction_class)}, 한국고용정보원 2024.03)</li>
+        <li>미거주주택: ${LP.fmt(region.unoccupied_housing)}호 (${LP.fmtDec(region.unoccupied_rate, 2)}%, 통계청 2025) — 현장 빈집 실태조사 물량과 별도 구분</li>
+        <li>체류인구·소비: ${LP.periodLabel(sim.monthKey)} 체류인구 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}</li>
       </ul>
 
-      <h2>2. 사업 개요 및 재정 검토</h2>
+      <h2>2. 사업 개요 및 5년 재정부담 검토 [산출·가정]</h2>
       <ul>
-        <li>검토 규모: ${LP.fmt(sim.units)}호 전환 가정 (${sim.costMode === 'budget' ? '투입 예산 기준' : '전환 호수 기준'})</li>
-        <li>재정 산출: ${LP.escapeHtml(sim.costNote)}</li>
-        <li>공공 사례 비교: 단순 철거(의성 150만~250만 원, 고흥 최대 300만 원 — 유입 효과 없음) 및 공공임대 신축(군위 20세대 77억 원·호당 3.85억 원) 대비 기존 빈집 리모델링의 중간 대안 검토</li>
-        ${goalSeekLine}
+        <li>전환 규모: ${LP.fmt(sim.units)}호 (${sim.costMode === 'budget' ? `동일 예산 ${LP.fmtMan(sim.budgetMan)} 기준 · 잔액 ${LP.fmtMan(sim.budgetRemainderMan)}` : '전환 호수 직접 입력'})</li>
+        <li>재정 추정: 초기 전환비 ${LP.fmtMan(sim.initTotalMan)}(호당 ${LP.fmtMan(sim.initCostMan)}) + 연 운영비 ${LP.fmtMan(sim.opTotalMan)} → <strong>5년 단순 누적 재정부담 ${LP.fmtMan(sim.fiveYearTotalMan)}</strong> (물가·할인율 미반영)</li>
       </ul>
 
-      <h2>3. 가동률별 기대효과 (민감도 분석)</h2>
-      <table><thead><tr><th>시나리오</th><th>가동률</th><th>연간 가동객실일수</th><th>연간 방문(인회)</th><th>신규 정착(명)</th><th>추가 소비 추정</th></tr></thead><tbody>${tableRows}</tbody></table>
-      ${chartBlock}
+      <h2>3. 가동률별 효과 범위 [가정·산출]</h2>
+      <table class="data"><thead><tr><th>구분</th><th>가동률</th><th>${LP.escapeHtml(scn.capacityLabel)}</th><th>연간 방문(회)</th><th>신규 정착(명)</th><th>방문 관련 소비 추정</th></tr></thead><tbody>${tableRows}</tbody></table>
+      <div class="svg-wrap">${getChartSvg()}</div>
 
-      <h2>4. 산정 가정 및 해석 한계</h2>
+      <h2>4. 적용 가정 및 해석 한계</h2>
       <ul>
-        <li>적용 가정 계수: 호당 월 방문 ${scn.monthlyVisitorsPerUnit}인회, 호당 정착 ${scn.residentGainPerUnit}, 1회 방문당 추정 소비액 ${LP.fmt(sim.perVisitSpend)}원, 소비 승수 ${scn.spendMultiplier}배</li>
-        <li>방문 인회는 중복 방문을 포함하며 순증 방문을 검증하지 않았음. 방문 인회와 정착 인원은 합산 불가.</li>
-        <li>본 문서는 사전검토용 자동 작성 초안으로, 실제 성과 보장이나 공식 결재문서를 대체하지 않음.</li>
+        <li>[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 호당 정착 ${scn.residentGainPerUnit}명, 1회 방문 소비 ${LP.fmtMan(sim.perVisitSpendMan, 1)}, 승수 ${scn.spendMultiplier}배 (전국 공통 가정).</li>
+        <li>방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률(ROI)이 아님. 본 보고서는 내부 사전검토 초안임.</li>
       </ul>
 
-      <h2>5. 착수 전 현장·행정 사전확인 체크리스트</h2>
+      <h2>5. 착수 전 현장·행정 확인사항 (사전검토: ${LP.escapeHtml(feas.label)})</h2>
       <ul>
-        <li>[공급·자격] 동일 기준일 개보수 가능 판정(1~2등급) 및 소유자 활용 동의(4~7년 무상임대·임대차) 동시 충족 동수 확정 (가압류·근저당·미등기·소유자 불일치 제외)</li>
-        <li>[법적·규제] 문화재 구역 현상변경 심의 대상 여부(군위군 지연 사례) 및 자연취락지구 임대업 제한 여부(함양군 전환 사례) 사전 확인</li>
-        <li>[재정·정산] 공종별 견적·준공 정산 범위(집기·임차·매입 포함 여부), 초기 구축비와 연 운영비 분리, 지방비·자부담 분담 확정</li>
-        <li>[성과관리] ${LP.escapeHtml(scn.kpiText)}를 사업 전 기준선과 함께 정기 집계</li>
+        <li>${LP.escapeHtml(feas.action)}</li>
+        <li>[필수 확인] 빈집 등급(1~2등급)·소유자 동의(4~7년)·권리관계(미등기·근저당 제외)·문화재/취락지구 규제·운영주체·성과지표(${LP.escapeHtml(scn.kpiText)})</li>
       </ul>
     </main></body></html>`;
   }
@@ -228,20 +274,30 @@
 
     renderBriefing();
 
+    document.getElementById('copyHwpBtn').addEventListener('click', async () => {
+      const st = document.getElementById('actionStatus');
+      try {
+        await navigator.clipboard.writeText(buildHwpTabText());
+        st.textContent = '한글(HWP)·엑셀 붙여넣기용 요약 표를 클립보드에 복사했습니다.';
+      } catch {
+        st.textContent = '클립보드 복사가 제한되었습니다. CSV 저장 또는 HTML 저장을 이용하세요.';
+      }
+    });
+
     document.getElementById('copyBriefBtn').addEventListener('click', async () => {
       const box = document.getElementById('briefingContainer');
       const st = document.getElementById('actionStatus');
       try {
         await navigator.clipboard.writeText('Local Pivot 정책 의사결정 브리핑\n\n' + box.innerText);
-        st.textContent = '브리핑 본문을 클립보드에 복사했습니다.';
+        st.textContent = '브리핑 전체 본문을 클립보드에 복사했습니다.';
       } catch {
-        st.textContent = '클립보드 복사가 제한되었습니다. 본문을 직접 선택해 복사하세요.';
+        st.textContent = '클립보드 복사가 제한되었습니다.';
       }
     });
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       exportCSV();
-      document.getElementById('actionStatus').textContent = '3단계 민감도 분석 CSV를 저장했습니다.';
+      document.getElementById('actionStatus').textContent = '사전검토 CSV(만 원 · 회 기준)를 저장했습니다.';
     });
 
     document.getElementById('printReportBtn').addEventListener('click', () => {
@@ -249,7 +305,7 @@
       const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
       const tab = window.open(url, '_blank');
       document.getElementById('actionStatus').textContent = tab
-        ? '새 탭에서 A4 보고서를 열었습니다. 인쇄 / PDF 저장을 눌러주세요.'
+        ? '새 탭에서 A4 1페이지 보고서를 열었습니다. 인쇄 / PDF 저장을 눌러주세요.'
         : '팝업이 차단되었습니다. HTML 저장 버튼을 이용하세요.';
       setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
@@ -265,6 +321,10 @@
       setTimeout(() => URL.revokeObjectURL(url), 10000);
     });
   } catch (err) {
+    const meta = document.getElementById('briefHeaderMeta');
+    if (meta) {
+      meta.innerHTML = `<span class="notice-danger" style="display:inline-block;margin:0;">데이터 로딩 오류: ${LP.escapeHtml(err.message)} (data/ 폴더 업로드 여부를 확인하세요)</span>`;
+    }
     console.error(err);
   }
 })();
