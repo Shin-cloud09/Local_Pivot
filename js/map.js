@@ -8,6 +8,7 @@
   LP.initOnboardingGuide(true);
 
   let regions = {};
+  let nonTargetNames = {};
   let features = [];
   let currentMetric = 'unoccupied_rate';
   let state = LP.getState();
@@ -259,6 +260,24 @@
         pathEl.addEventListener('mouseleave', () => {
           document.getElementById('mapTooltip').style.display = 'none';
         });
+      } else {
+        pathEl.style.cursor = 'default';
+        pathEl.addEventListener('mousemove', (e) => {
+          const tip = document.getElementById('mapTooltip');
+          const stage = document.getElementById('mapStage');
+          const rect = stage.getBoundingClientRect();
+          const name = p.full_name || nonTargetNames[p.adm_cd] || `시군구 (${p.adm_cd})`;
+          pathEl.setAttribute('fill', '#e0dac8');
+          tip.innerHTML = `<strong>${LP.escapeHtml(name)}</strong><br><span style="color:#c5d1a5;">비인구감소지역 (선택 대상 외)</span>`;
+          tip.style.display = 'block';
+          const tipW = tip.offsetWidth || 210;
+          tip.style.left = `${Math.max(8, Math.min(rect.width - tipW - 8, e.clientX - rect.left + 14))}px`;
+          tip.style.top = `${Math.max(8, e.clientY - rect.top - 36)}px`;
+        });
+        pathEl.addEventListener('mouseleave', () => {
+          pathEl.setAttribute('fill', '#ebe7da');
+          document.getElementById('mapTooltip').style.display = 'none';
+        });
       }
       g.appendChild(pathEl);
     });
@@ -334,11 +353,13 @@
   }
 
   try {
-    const [geoData, regData] = await Promise.all([
+    const [geoData, regData, nonTargetData] = await Promise.all([
       LP.fetchCachedJSON('data/korea_sgg_master.geojson'),
-      LP.fetchCachedJSON('data/regions_89_master.json')
+      LP.fetchCachedJSON('data/regions_89_master.json'),
+      LP.fetchCachedJSON('data/sgg_non_target_names.json').catch(() => ({}))
     ]);
     regions = regData;
+    nonTargetNames = nonTargetData || {};
 
     const select = document.getElementById('regionSelect');
     const pilotCodes = ['43800', '46770', '47730'];

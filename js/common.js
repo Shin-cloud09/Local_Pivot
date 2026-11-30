@@ -67,6 +67,7 @@ window.LocalPivot = (() => {
     occRate: 55,
     perVisitSpendMan: 5.0,
     capToCandidate: true,
+    moneyUnitMode: 'auto',
     feasibilityChecks: {
       housingSecured: false,
       ownerConsent: false,
@@ -104,9 +105,30 @@ window.LocalPivot = (() => {
     return `${Math.round(val).toLocaleString('ko-KR')}만 원`;
   };
 
+  const fmtKoreanMoney = (man, decimals = 0) => {
+    if (man === null || man === undefined || !Number.isFinite(Number(man))) return '—';
+    const val = Number(man);
+    const sign = val < 0 ? '-' : '';
+    const abs = Math.abs(val);
+    if (abs >= 10000) {
+      const rounded = Math.round(abs);
+      const eok = Math.floor(rounded / 10000);
+      const rem = rounded % 10000;
+      return rem > 0
+        ? `${sign}${eok.toLocaleString('ko-KR')}억 ${rem.toLocaleString('ko-KR')}만 원`
+        : `${sign}${eok.toLocaleString('ko-KR')}억 원`;
+    }
+    return fmtMan(val, decimals);
+  };
+
+  const fmtMoney = (man, decimals = 0) => {
+    const mode = getState().moneyUnitMode || 'auto';
+    return mode === 'man' ? fmtMan(man, decimals) : fmtKoreanMoney(man, decimals);
+  };
+
   const fmtWonAsMan = (won, decimals = 1) => {
     if (won === null || won === undefined || !Number.isFinite(Number(won))) return '—';
-    return fmtMan(Number(won) / 10000, decimals);
+    return fmtMoney(Number(won) / 10000, decimals);
   };
 
   function certBadge(type) {
@@ -177,6 +199,9 @@ window.LocalPivot = (() => {
   }
 
   async function fetchCachedJSON(path) {
+    if (window.LOCAL_PIVOT_DATA && Object.prototype.hasOwnProperty.call(window.LOCAL_PIVOT_DATA, path)) {
+      return window.LOCAL_PIVOT_DATA[path];
+    }
     const cacheKey = 'lp_cache_v5_' + path;
     try {
       const hit = sessionStorage.getItem(cacheKey);
@@ -444,6 +469,8 @@ window.LocalPivot = (() => {
     fmt,
     fmtDec,
     fmtMan,
+    fmtKoreanMoney,
+    fmtMoney,
     fmtWonAsMan,
     certBadge,
     getState,

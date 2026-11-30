@@ -54,7 +54,7 @@
 
     <div class="card">
       <h2>
-        <span id="pilotRegionHeading">시범 거점 12개월 관광·소비 추이</span>
+        <span id="pilotRegionHeading">시범 거점 12개월 기저 수요(관광·소비) 추이</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm pilot-tab-btn active" data-code="43800">충북 단양군</button>
           <button type="button" class="btn btn-sm pilot-tab-btn" data-code="46770">전남 고흥군</button>
@@ -62,11 +62,15 @@
         </div>
       </h2>
 
+      <div class="notice" style="margin:0 0 14px;">
+        <strong>[인과관계 해석 주의 · 기저 수요(Baseline) 진단]</strong> 아래 12개월 방문 횟수·카드 소비액은 한국관광 데이터랩 기준 <strong>해당 군(郡) 전체의 거시 관광 통계</strong>이며, <strong>빈집 재생 시범사업(1~4동 규모)의 직접 성과(인과 효과)가 아닙니다.</strong> 사업 도입 전 지역 수요 기반을 파악하는 기초 지표로만 활용하세요.
+      </div>
+
       <div class="grid-4" style="margin-bottom:16px;">
         <div class="kpi highlight">
           <div class="kpi-label"><span>12개월 총 방문 횟수</span> <span class="tag-cert tag-official">[공식]</span></div>
           <div class="kpi-val" id="pKpiVisits">—</div>
-          <div class="kpi-sub">중복 방문 포함 연인원 기준</div>
+          <div class="kpi-sub" id="pKpiVisitsSub">중복 방문 포함 연인원 기준</div>
         </div>
         <div class="kpi">
           <div class="kpi-label"><span>월평균 숙박방문자 비율</span> <span class="tag-cert tag-official">[공식]</span></div>
@@ -81,7 +85,7 @@
         <div class="kpi">
           <div class="kpi-label"><span>12개월 외지인 소비 합계</span> <span class="tag-cert tag-official">[공식]</span></div>
           <div class="kpi-val" id="pKpiSpend">—</div>
-          <div class="kpi-sub">신용카드 외지인 지출 (만 원)</div>
+          <div class="kpi-sub">신용카드 외지인 지출 (군 전체)</div>
         </div>
       </div>
 
@@ -98,7 +102,8 @@
         <div id="pilotIndustryChart" class="chart-box"></div>
       </div>
 
-      <p id="danyangLodgingNote" class="info-box" style="margin-top:16px;font-size:12.8px;"></p>
+      <div id="causalityGuardBox" class="info-box" style="margin-top:16px;border-left:4px solid #8b7355;font-size:13.2px;"></div>
+      <p id="danyangLodgingNote" class="info-box" style="margin-top:12px;font-size:12.8px;"></p>
     </div>
 
     <div class="card">
@@ -140,8 +145,9 @@
       <p>※ 외부 지도 API·CDN 없이 작동하며, 모든 금액은 만 원 단위입니다. 시뮬레이션 수치는 사전검토용 참고 추정치입니다.</p>
     </div>
   </footer>
-  <script src="js/common.js?v=v4"></script>
-  <script src="js/charts.js?v=v4"></script>
-  <script src="js/pilot.js?v=v4"></script>
+  <script src="data/local_bundle.js?v=v5"></script>
+  <script src="js/common.js?v=v5"></script>
+  <script src="js/charts.js?v=v5"></script>
+  <script src="js/pilot.js?v=v5"></script>
 </body>
 </html>

@@ -48,21 +48,39 @@
     const rows = pilotData[code] || [];
     if (!rows.length) return;
     const totalVisits = rows.reduce((s, r) => s + (r.visitor_person_visits || 0), 0);
+    const prevVisits = rows.reduce((s, r) => s + (r.visitor_prev_year_person_visits || 0), 0);
+    const yoyPct = prevVisits > 0 ? ((totalVisits - prevVisits) / prevVisits) * 100 : null;
     const simpleOvernight = rows.reduce((s, r) => s + (r.overnight_visitors_pct || 0), 0) / rows.length;
     const weightedOvernight = totalVisits > 0
       ? rows.reduce((s, r) => s + (r.overnight_visitors_pct || 0) * (r.visitor_person_visits || 0), 0) / totalVisits
       : 0;
+    const natOvernight = rows.reduce((s, r) => s + (r.national_overnight_visitors_pct || 0), 0) / rows.length;
+    const ovDiff = simpleOvernight - natOvernight;
     const simpleLodging = rows.reduce((s, r) => s + (r.avg_lodging_days || 0), 0) / rows.length;
     const totalSpendMan = rows.reduce((s, r) => s + (r.nonlocal_spend_thousand_krw || 0), 0) / 10;
 
     document.getElementById('pKpiVisits').textContent = `${LP.fmt(totalVisits)}회`;
+    const visitsSub = document.getElementById('pKpiVisitsSub');
+    if (visitsSub) {
+      const yoyTxt = yoyPct !== null ? `전년 동기 대비 ${yoyPct >= 0 ? '+' : ''}${LP.fmtDec(yoyPct, 2)}%` : '중복 방문 포함';
+      visitsSub.textContent = `${yoyTxt} (군 전체 · 중복 포함)`;
+    }
     document.getElementById('pKpiOvernight').textContent = `${LP.fmtDec(simpleOvernight, 2)}%`;
-    document.getElementById('pKpiOvernightSub').textContent = `12개월 단순평균 (방문량 가중 ${LP.fmtDec(weightedOvernight, 2)}%)`;
+    document.getElementById('pKpiOvernightSub').textContent = `전국 평균(${LP.fmtDec(natOvernight, 2)}%) 대비 ${ovDiff >= 0 ? '+' : ''}${LP.fmtDec(ovDiff, 2)}%p (가중 ${LP.fmtDec(weightedOvernight, 2)}%)`;
     document.getElementById('pKpiLodging').textContent = `${LP.fmtDec(simpleLodging, 2)}박`;
-    document.getElementById('pKpiSpend').textContent = LP.fmtMan(totalSpendMan);
+    document.getElementById('pKpiSpend').textContent = LP.fmtMoney ? LP.fmtMoney(totalSpendMan) : LP.fmtMan(totalSpendMan);
 
     const reg = regions[code];
-    document.getElementById('pilotRegionHeading').textContent = `${reg ? reg.full_name : rows[0].region} · 12개월 관광·소비 추이 (2025.11~2026.10)`;
+    document.getElementById('pilotRegionHeading').textContent = `${reg ? reg.full_name : rows[0].region} · 12개월 기저 수요(관광·소비) 추이 (2025.11~2026.10)`;
+
+    const guardEl = document.getElementById('causalityGuardBox');
+    if (guardEl) {
+      const yoyStr = yoyPct !== null ? `${yoyPct >= 0 ? '+' : ''}${LP.fmtDec(yoyPct, 2)}%` : '—';
+      guardEl.innerHTML =
+        `<strong>[인과관계 검증 한계 및 사후 평가 설계]</strong> ` +
+        `${LP.escapeHtml(reg ? reg.full_name : rows[0].region)}의 12개월 방문(${LP.fmt(totalVisits)}회, 전년 동기 대비 <strong>${yoyStr}</strong>)과 외지인 소비(${LP.fmtMoney ? LP.fmtMoney(totalSpendMan) : LP.fmtMan(totalSpendMan)})는 계절성·축제·광역 관광 추세가 혼재된 <strong>군 전체 거시 지표</strong>입니다. ` +
+        `1~4동 규모 빈집 시범사업의 순수 인과효과를 거시 통계로 분리 입증할 수 없으므로, 착수 후에는 <strong>① 시설 자체 예약·방명록·입주 전입 기록(미시 지표)</strong>과 <strong>② 유사 비사업 읍·면 대조군 비교(이중차분법, DiD)</strong>를 병행해야 합니다.`;
+    }
   }
 
   function renderCharts(code) {

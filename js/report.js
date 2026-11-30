@@ -116,7 +116,7 @@
       `[공식] ${region.full_name}의 소멸위험지수는 ${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03), 통계청 미거주주택은 ${LP.fmt(region.unoccupied_housing)}호(${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025)입니다. ${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 월간 1인당 카드소비액은 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}입니다.${diagText}`;
 
     document.getElementById('sec02Text').textContent =
-      `[산출·가정] 검토 대안은 '${sim.scenarioName}'이며 ${sim.costMode === 'budget' ? `동일 예산(${LP.fmtMan(sim.budgetMan)}) 기준` : '전환 호수 기준'} ${LP.fmt(sim.units)}호 전환을 가정했습니다. 초기 전환비 ${LP.fmtMan(sim.initTotalMan)}(호당 ${LP.fmtMan(sim.initCostMan)}) + 연간 운영비 ${LP.fmtMan(sim.opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMan(sim.fiveYearTotalMan)}(물가·할인율 미반영).`;
+      `[산출·가정] 검토 대안은 '${sim.scenarioName}'이며 ${sim.costMode === 'budget' ? `동일 예산(${LP.fmtMoney(sim.budgetMan)}) 기준` : '전환 호수 기준'} ${LP.fmt(sim.units)}호 전환을 가정했습니다. 초기 전환비 ${LP.fmtMoney(sim.initTotalMan)}(호당 ${LP.fmtMoney(sim.initCostMan)}) + 연간 운영비 ${LP.fmtMoney(sim.opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMoney(sim.fiveYearTotalMan)}(물가·할인율 미반영).`;
 
     document.getElementById('briefCapHeader').textContent = scn.capacityLabel;
     document.getElementById('briefSensBody').innerHTML = sim.rows.map((r, i) => `
@@ -126,7 +126,7 @@
         <td class="num">${LP.fmt(r.activeDays)} ${scn.capacityUnit}</td>
         <td class="num">${LP.fmt(r.visits)}회</td>
         <td class="num">${LP.fmt(r.settlers)}명</td>
-        <td class="num">${LP.fmtMan(r.spendMan)}</td>
+        <td class="num">${LP.fmtMoney(r.spendMan)}</td>
       </tr>
     `).join('');
 
@@ -172,11 +172,11 @@
       `[Local Pivot 빈집 재생 사전검토 요약표]`,
       `대상지\t${sim.regionName}\t검토 대안\t${sim.scenarioName}`,
       `전환 호수\t${LP.fmt(sim.units)}호\t사전검토 상태\t${feas}`,
-      `초기 전환비\t${LP.fmtMan(sim.initTotalMan)}\t연간 운영비\t${LP.fmtMan(sim.opTotalMan)}`,
-      `5년 누적 재정부담\t${LP.fmtMan(sim.fiveYearTotalMan)}\t기준 가동률\t${sim.occRate}%`,
+      `초기 전환비\t${LP.fmtMoney(sim.initTotalMan)}\t연간 운영비\t${LP.fmtMoney(sim.opTotalMan)}`,
+      `5년 누적 재정부담\t${LP.fmtMoney(sim.fiveYearTotalMan)}\t기준 가동률\t${sim.occRate}%`,
       ``,
-      `구분\t가동률\t${scn.capacityLabel}\t연간 방문(회)\t신규 정착(명)\t방문 관련 소비 추정(만 원)`,
-      ...sim.rows.map(r => `${r.label}\t${r.occ}%\t${LP.fmt(r.activeDays)} ${scn.capacityUnit}\t${LP.fmt(r.visits)}회\t${LP.fmt(r.settlers)}명\t${LP.fmtMan(r.spendMan)}`),
+      `구분\t가동률\t${scn.capacityLabel}\t연간 방문(회)\t신규 정착(명)\t방문 관련 소비 추정`,
+      ...sim.rows.map(r => `${r.label}\t${r.occ}%\t${LP.fmt(r.activeDays)} ${scn.capacityUnit}\t${LP.fmt(r.visits)}회\t${LP.fmt(r.settlers)}명\t${LP.fmtMoney(r.spendMan)}`),
       ``,
       `※ 본 수치는 [가정] 기반 사전검토 추정치이며 순증 소비·투자수익률(ROI)을 보장하지 않습니다.`
     ];
@@ -195,7 +195,7 @@
 
     const tableRows = sim.rows.map((r, i) => `
       <tr style="${i === 1 ? 'background:#eef2e5;font-weight:bold;' : ''}">
-        <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeDays)} ${LP.escapeHtml(scn.capacityUnit)}</td><td>${LP.fmt(r.visits)}회</td><td>${LP.fmt(r.settlers)}명</td><td>${LP.fmtMan(r.spendMan)}</td>
+        <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeDays)} ${LP.escapeHtml(scn.capacityUnit)}</td><td>${LP.fmt(r.visits)}회</td><td>${LP.fmt(r.settlers)}명</td><td>${LP.fmtMoney(r.spendMan)}</td>
       </tr>
     `).join('');
 
@@ -244,8 +244,8 @@
 
       <h2>2. 사업 개요 및 5년 재정부담 검토 [산출·가정]</h2>
       <ul>
-        <li>전환 규모: ${LP.fmt(sim.units)}호 (${sim.costMode === 'budget' ? `동일 예산 ${LP.fmtMan(sim.budgetMan)} 기준 · 잔액 ${LP.fmtMan(sim.budgetRemainderMan)}` : '전환 호수 직접 입력'})</li>
-        <li>재정 추정: 초기 전환비 ${LP.fmtMan(sim.initTotalMan)}(호당 ${LP.fmtMan(sim.initCostMan)}) + 연 운영비 ${LP.fmtMan(sim.opTotalMan)} → <strong>5년 단순 누적 재정부담 ${LP.fmtMan(sim.fiveYearTotalMan)}</strong> (물가·할인율 미반영)</li>
+        <li>전환 규모: ${LP.fmt(sim.units)}호 (${sim.costMode === 'budget' ? `동일 예산 ${LP.fmtMoney(sim.budgetMan)} 기준 · 잔액 ${LP.fmtMoney(sim.budgetRemainderMan)}` : '전환 호수 직접 입력'})</li>
+        <li>재정 추정: 초기 전환비 ${LP.fmtMoney(sim.initTotalMan)}(호당 ${LP.fmtMoney(sim.initCostMan)}) + 연 운영비 ${LP.fmtMoney(sim.opTotalMan)} → <strong>5년 단순 누적 재정부담 ${LP.fmtMoney(sim.fiveYearTotalMan)}</strong> (물가·할인율 미반영)</li>
       </ul>
 
       <h2>3. 가동률별 효과 범위 [가정·산출]</h2>

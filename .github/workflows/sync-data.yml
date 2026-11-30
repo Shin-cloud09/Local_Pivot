@@ -1,0 +1,38 @@
+name: Sync Public Open API Data (Monthly)
+
+on:
+  schedule:
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync free public Open APIs (KOSIS & data.go.kr)
+        env:
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          node scripts/sync_public_api.mjs
+          node scripts/build_local_bundle.mjs
+
+      - name: Commit updated data snapshots if changed
+        run: |
+          git config user.name "local-pivot-bot"
+          git config user.email "bot@localpivot.local"
+          git add data/
+          git diff --cached --quiet || git commit -m "chore(data): sync public Open API snapshots"
+          git push
+

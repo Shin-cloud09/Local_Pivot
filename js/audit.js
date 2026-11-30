@@ -12,11 +12,12 @@
   }).format(new Date());
 
   try {
-    const [regions, pilot, cases, geojson] = await Promise.all([
+    const [regions, pilot, cases, geojson, apiMeta] = await Promise.all([
       LP.fetchCachedJSON('data/regions_89_master.json'),
       LP.fetchCachedJSON('data/pilot_3regions_monthly.json'),
       LP.fetchCachedJSON('data/public_cases.json'),
-      LP.fetchCachedJSON('data/korea_sgg_master.geojson')
+      LP.fetchCachedJSON('data/korea_sgg_master.geojson'),
+      LP.fetchCachedJSON('data/api_sync_meta.json').catch(() => null)
     ]);
     LP.renderNavStatus(regions);
 
@@ -69,11 +70,13 @@
         status: '수록 구조 통과'
       },
       {
-        item: '외부 원천 통계기관 실시간 API 대조',
-        method: '정적 웹(GitHub Pages) 환경 — 외부 API 미연동',
-        actual: '빌드 시점(2026.11) 가공본 탑재 · 실시간 원천 자동 대조 미실시',
-        pass: false,
-        status: '정적 파일 기준 (원천 대조 미실시)'
+        item: '공공데이터 무료 Open API 동기화 파이프라인 (TourAPI 4.0 · 건축HUB)',
+        method: 'scripts/sync_public_api.mjs + GitHub Actions 월간 자동 갱신',
+        actual: apiMeta
+          ? `최근 동기화 ${apiMeta.last_checked_kst} · ${(apiMeta.apis || []).map(a => `${a.provider}: ${a.detail}`).join(' / ')}`
+          : '빌드 시점 공식 가공본 탑재 (원천 API 실시간 대조 미실시)',
+        pass: Boolean(apiMeta && apiMeta.mode === 'api_sync_enabled'),
+        status: apiMeta && apiMeta.mode === 'api_sync_enabled' ? '공공 API 실연동 통과' : '스냅샷 기준 (API 키 대기)'
       }
     ];
 

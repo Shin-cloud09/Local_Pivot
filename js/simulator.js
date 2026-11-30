@@ -26,11 +26,11 @@
 
     if (custom) {
       const costSummary = custom.altCosts
-        ? `대안별 단가(A ${LP.fmtMan(custom.altCosts.A)} / B ${LP.fmtMan(custom.altCosts.B)} / C ${LP.fmtMan(custom.altCosts.C)})`
-        : `공통 단가 ${LP.fmtMan(custom.unitCostMan)}`;
+        ? `대안별 단가(A ${LP.fmtMoney(custom.altCosts.A)} / B ${LP.fmtMoney(custom.altCosts.B)} / C ${LP.fmtMoney(custom.altCosts.C)})`
+        : `공통 단가 ${LP.fmtMoney(custom.unitCostMan)}`;
       statusBox.className = 'info-box';
       statusBox.style.borderLeft = '4px solid #8b7355';
-      statusBox.innerHTML = `${LP.certBadge('actual')} <strong>자체 내부 데이터 반영 중:</strong> ${LP.escapeHtml(custom.regionName)} · 보유 후보주택 <strong>${LP.fmt(custom.candidateUnits)}동</strong> · ${costSummary} · 투입예산 <strong>${LP.fmtMan(custom.budgetMan)}</strong> · 실측 가동률 <strong>${custom.occRate}%</strong>`;
+      statusBox.innerHTML = `${LP.certBadge('actual')} <strong>자체 내부 데이터 반영 중:</strong> ${LP.escapeHtml(custom.regionName)} · 보유 후보주택 <strong>${LP.fmt(custom.candidateUnits)}동</strong> · ${costSummary} · 투입예산 <strong>${LP.fmtMoney(custom.budgetMan)}</strong> · 실측 가동률 <strong>${custom.occRate}%</strong>`;
       resetBtn.disabled = false;
       modeBadge.textContent = '자체 데이터 반영 [실측]';
       modeBadge.className = 'badge badge-earth';
@@ -41,7 +41,7 @@
         multiWrap.style.display = 'flex';
         multiSel.innerHTML = '';
         custom.allRows.forEach((row, idx) => {
-          multiSel.append(new Option(`${idx + 1}행: ${row.regionName} (후보 ${row.candidateUnits}동 · 예산 ${LP.fmtMan(row.budgetMan)})`, String(idx)));
+          multiSel.append(new Option(`${idx + 1}행: ${row.regionName} (후보 ${row.candidateUnits}동 · 예산 ${LP.fmtMoney(row.budgetMan)})`, String(idx)));
         });
         multiSel.value = String(custom.selectedIndex || 0);
       } else {
@@ -203,8 +203,8 @@
     const goalUnitLabel = goalType === 'visits' ? '회' : '명';
     const budgetUnitsLabel = cappedUnits ? `${LP.fmt(affordableUnits)}호 · 후보상한 적용` : `${LP.fmt(affordableUnits)}호`;
     outBox.innerHTML = `
-      <div>• <strong>기준 가동률(${occRate}%) 유지 시:</strong> 목표(${LP.fmt(goalTarget)}${goalUnitLabel}) 달성에 최소 <strong>${Number.isFinite(reqUnitsAtOcc) ? LP.fmt(reqUnitsAtOcc) + '호' : '산출 불가'}</strong> 필요 (예상 초기 전환비 <strong>${Number.isFinite(reqInitBudgetMan) ? LP.fmtMan(reqInitBudgetMan) : '—'}</strong>)</div>
-      <div style="margin-top:5px;">• <strong>현재 예산(${LP.fmtMan(budgetMan)} → ${budgetUnitsLabel}) 기준 시:</strong> 목표 달성에 필요한 최소 가동률은 <strong>${Number.isFinite(reqOccAtBudget) ? LP.fmtDec(reqOccAtBudget, 1) + '%' : '산출 불가'}</strong> (이론 상한 100% / 검토 기준 상한 85%)</div>
+      <div>• <strong>기준 가동률(${occRate}%) 유지 시:</strong> 목표(${LP.fmt(goalTarget)}${goalUnitLabel}) 달성에 최소 <strong>${Number.isFinite(reqUnitsAtOcc) ? LP.fmt(reqUnitsAtOcc) + '호' : '산출 불가'}</strong> 필요 (예상 초기 전환비 <strong>${Number.isFinite(reqInitBudgetMan) ? LP.fmtMoney(reqInitBudgetMan) : '—'}</strong>)</div>
+      <div style="margin-top:5px;">• <strong>현재 예산(${LP.fmtMoney(budgetMan)} → ${budgetUnitsLabel}) 기준 시:</strong> 목표 달성에 필요한 최소 가동률은 <strong>${Number.isFinite(reqOccAtBudget) ? LP.fmtDec(reqOccAtBudget, 1) + '%' : '산출 불가'}</strong> (이론 상한 100% / 검토 기준 상한 85%)</div>
       ${warnings.length ? `<div class="notice-danger" style="margin-top:8px;"><strong>[실현 가능성 주의]</strong> ${warnings.join(' ')}</div>` : '<div style="margin-top:6px;color:#556b2f;font-weight:700;">※ 현재 검토 기준 상한(85%) 및 예산 범위 내에서 사전검토 가능한 수준입니다.</div>'}
     `;
 
@@ -242,6 +242,12 @@
 
     el('budgetWrap').style.display = costMode === 'budget' ? 'flex' : 'none';
     el('unitsWrap').style.display = costMode === 'budget' ? 'none' : 'flex';
+    const hintEl = el('budgetHumanHint');
+    if (hintEl) {
+      hintEl.textContent = Number.isFinite(budgetMan) && budgetMan >= 0
+        ? `= ${LP.fmtKoreanMoney(budgetMan)}`
+        : '= 올바른 숫자를 입력하세요';
+    }
     const occDays = Math.round(365 * occRate / 100);
     el('occRateVal').textContent = `${occRate}% (연 약 ${occDays}일 운영)`;
     el('occExplain').textContent = `기준 가동률 ${occRate}%는 1개소당 1년(365일) 중 약 ${occDays}일 실제 운영·입주됨을 뜻합니다. 보수(${Math.max(0, occRate - 10)}%) · 기준(${occRate}%) · 낙관(${Math.min(100, occRate + 10)}%) 3구간을 비교합니다.`;
@@ -300,10 +306,10 @@
       const initM = u * p.initCostMan;
       const opM = u * (Number.isFinite(p.opCostMan) ? p.opCostMan : 0);
       const fiveYrM = initM + opM * 5;
-      const remTxt = costMode === 'budget' ? ` · 잔액 ${LP.fmtMan(c.budgetRemainderMan)}` : '';
+      const remTxt = costMode === 'budget' ? ` · 잔액 ${LP.fmtMoney(c.budgetRemainderMan)}` : '';
       const sumEl = el(`altSum${k}`);
       if (sumEl) {
-        sumEl.innerHTML = `전환 <strong>${LP.fmt(u)}호</strong>${remTxt}<br>초기 ${LP.fmtMan(initM)} · <strong>5년 누적 재정부담 ${LP.fmtMan(fiveYrM)}</strong>`;
+        sumEl.innerHTML = `전환 <strong>${LP.fmt(u)}호</strong>${remTxt}<br>초기 ${LP.fmtMoney(initM)} · <strong>5년 누적 재정부담 ${LP.fmtMoney(fiveYrM)}</strong>`;
       }
     });
 
@@ -313,6 +319,13 @@
     const fiveYearTotalMan = initTotalMan + opTotalMan * 5;
     const rows = LP.estimateRows(activeScn, units, occRate, perVisitSpendMan);
     const baseRow = rows[1];
+
+    // Update sticky summary bar
+    const stickyEl = el('stickySummaryText');
+    if (stickyEl) {
+      const budgetTxt = costMode === 'budget' ? `예산 ${LP.fmtMoney(budgetMan)}` : `규모 ${LP.fmt(units)}호`;
+      stickyEl.innerHTML = `<strong>${LP.escapeHtml(region.full_name)}</strong> · ${budgetTxt} · <strong>${LP.escapeHtml(activeScn.short)}</strong> (${LP.fmt(units)}호 · 가동률 ${occRate}%) · 5년 재정부담 <strong style="color:#556b2f;">${LP.fmtMoney(fiveYearTotalMan)}</strong>`;
+    }
 
     // Save state
     state = LP.setState({
@@ -334,12 +347,12 @@
     const capNote = activeCalc.capped
       ? ` [보유 후보주택 ${LP.fmt(custom.candidateUnits)}동 상한 적용됨]`
       : (custom && units > custom.candidateUnits ? ` ※ 주의: 산출 호수(${LP.fmt(units)}호)가 보유 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.` : '');
-    const remNote = costMode === 'budget' ? ` · 예산 잔액 ${LP.fmtMan(activeCalc.budgetRemainderMan)}` : '';
+    const remNote = costMode === 'budget' ? ` · 예산 잔액 ${LP.fmtMoney(activeCalc.budgetRemainderMan)}` : '';
     const capacityAlert = baseRow.capacityWarn
       ? ` ※ 물리적 수용 한계 주의: 연간 방문 횟수가 ${activeScn.capacityLabel}의 2배를 초과합니다.`
       : '';
 
-    const costNoteText = `[${activeScn.name}] 전환 ${LP.fmt(units)}호(미거주주택 대비 ${pctUnocc}%)${remNote} · 초기 전환비 ${LP.fmtMan(initTotalMan)} + 연 운영비 ${LP.fmtMan(opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMan(fiveYearTotalMan)} (물가·할인율 미반영)${capNote}${capacityAlert}`;
+    const costNoteText = `[${activeScn.name}] 전환 ${LP.fmt(units)}호(미거주주택 대비 ${pctUnocc}%)${remNote} · 초기 전환비 ${LP.fmtMoney(initTotalMan)} + 연 운영비 ${LP.fmtMoney(opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMoney(fiveYearTotalMan)} (물가·할인율 미반영)${capNote}${capacityAlert}`;
     el('costNote').textContent = costNoteText;
 
     // P0-06 & P1-04 KPIs
@@ -347,19 +360,19 @@
     el('resUnits').textContent = `${LP.fmt(units)}호`;
     el('resUnitsSub').textContent = `${LP.fmt(baseRow.activeDays)} ${activeScn.capacityUnit} (가동률 ${occRate}%)`;
 
-    el('resFiscal').textContent = LP.fmtMan(fiveYearTotalMan);
-    el('resFiscalSub').textContent = `초기 ${LP.fmtMan(initTotalMan)} + 5년 운영 ${LP.fmtMan(opTotalMan * 5)} (단순합계)`;
+    el('resFiscal').textContent = LP.fmtMoney(fiveYearTotalMan);
+    el('resFiscalSub').textContent = `초기 ${LP.fmtMoney(initTotalMan)} + 5년 운영 ${LP.fmtMoney(opTotalMan * 5)} (단순합계)`;
 
     el('resVisits').textContent = `${LP.fmt(baseRow.visits)}회`;
     el('resVisitsSub').textContent = `보수 ${LP.fmt(rows[0].visits)} ~ 낙관 ${LP.fmt(rows[2].visits)}회 (중복 포함 · 정착 ${LP.fmt(baseRow.settlers)}명 별도)`;
 
     // P0-07: 방문 관련 소비 추정액 (ROI/순증 소비 오인 방지)
-    el('resSpend').textContent = LP.fmtMan(baseRow.spendMan);
+    el('resSpend').textContent = LP.fmtMoney(baseRow.spendMan);
     el('resEfficiency').textContent = '순증 소비·지자체 세수·투자수익률(ROI)이 아닌 참고 추정치';
 
     // P1-09: Comparison Table (shows comparison mode, remainder, 5-yr fiscal burden, separate spend axis)
     el('compareModeBadge').textContent = costMode === 'budget'
-      ? `동일 예산(${LP.fmtMan(budgetMan)}) 기준 비교`
+      ? `동일 예산(${LP.fmtMoney(budgetMan)}) 기준 비교`
       : `동일 규모(${LP.fmt(rawUnits)}호) 기준 비교`;
 
     el('compareAllBody').innerHTML = ['A', 'B', 'C'].map(k => {
@@ -377,14 +390,14 @@
           <td>
             <strong>${LP.escapeHtml(p.short)}</strong>
             ${isRec ? '<span class="badge badge-accent" style="margin-left:4px;">우선 후보</span>' : ''}
-            <br><small style="color:#5c634d;">호당 초기 ${LP.fmtMan(p.initCostMan)} · 연운영 ${LP.fmtMan(p.opCostMan)}</small>
+            <br><small style="color:#5c634d;">호당 초기 ${LP.fmtMoney(p.initCostMan)} · 연운영 ${LP.fmtMoney(p.opCostMan)}</small>
           </td>
-          <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">잔액 ${LP.fmtMan(cCalc.budgetRemainderMan)}</small>` : ''}</td>
-          <td class="num">${LP.fmtMan(initM)}<br><small style="color:#5c634d;">연운영 ${LP.fmtMan(opM)}</small></td>
-          <td class="num"><strong>${LP.fmtMan(fiveM)}</strong></td>
+          <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">잔액 ${LP.fmtMoney(cCalc.budgetRemainderMan)}</small>` : ''}</td>
+          <td class="num">${LP.fmtMoney(initM)}<br><small style="color:#5c634d;">연운영 ${LP.fmtMoney(opM)}</small></td>
+          <td class="num"><strong>${LP.fmtMoney(fiveM)}</strong></td>
           <td class="num">${LP.fmt(mid.visits)}회</td>
           <td class="num">${LP.fmt(mid.settlers)}명</td>
-          <td class="num">${LP.fmtMan(mid.spendMan)}</td>
+          <td class="num">${LP.fmtMoney(mid.spendMan)}</td>
         </tr>
       `;
     }).join('');
@@ -398,7 +411,7 @@
         <td class="num">${LP.fmt(r.activeDays)} ${activeScn.capacityUnit}</td>
         <td class="num">${LP.fmt(r.visits)}회</td>
         <td class="num">${LP.fmt(r.settlers)}명</td>
-        <td class="num">${LP.fmtMan(r.spendMan)}</td>
+        <td class="num">${LP.fmtMoney(r.spendMan)}</td>
       </tr>
     `).join('');
 
@@ -550,6 +563,60 @@
 
     // Uploader bindings
     el('downloadTemplateBtn').addEventListener('click', () => UP.downloadTemplate());
+    const sampleBtn = el('loadSampleCsvBtn');
+    if (sampleBtn) {
+      sampleBtn.addEventListener('click', () => {
+        el('uploadErrorBox').style.display = 'none';
+        const sampleCsv = [
+          '지역명,확정_후보주택_동수,호당_실제전환비_만원,투입예산_만원,실측_가동률_퍼센트,대안A_초기비_만원,대안B_초기비_만원,대안C_초기비_만원',
+          '충청북도 단양군,15,6500,100000,60,8000,9000,6000',
+          '전라남도 고흥군,12,7000,80000,55,7500,8500,6500'
+        ].join('\n');
+        const res = UP.parseCSV(sampleCsv);
+        if (res.ok) {
+          LP.setCustomData(res.activeRow);
+          syncCustomBanner();
+          applyCustomToInputs(res.activeRow);
+        }
+      });
+    }
+
+    // 3-Step Wizard Tab & Step Navigation
+    function setSimStep(stepNum) {
+      const target = String(stepNum);
+      document.querySelectorAll('.sim-step-btn').forEach(btn => {
+        const active = btn.dataset.step === target;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('.sim-step-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === `simStep${target}`);
+      });
+    }
+    document.querySelectorAll('.sim-step-btn, .sim-goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSimStep(btn.dataset.step);
+        window.scrollTo({ top: 140, behavior: 'smooth' });
+      });
+    });
+
+    // Money unit display toggle (억·만 원 자동 vs 만 원 단일)
+    const unitToggleBtn = el('toggleMoneyUnitBtn');
+    function syncUnitToggleLabel() {
+      if (!unitToggleBtn) return;
+      const mode = LP.getState().moneyUnitMode || 'auto';
+      unitToggleBtn.textContent = mode === 'man' ? '표기: 만 원 단일' : '표기: 억·만 원';
+    }
+    if (unitToggleBtn) {
+      unitToggleBtn.addEventListener('click', () => {
+        const cur = LP.getState().moneyUnitMode || 'auto';
+        LP.setState({ moneyUnitMode: cur === 'man' ? 'auto' : 'man' });
+        syncUnitToggleLabel();
+        syncCustomBanner();
+        runSimulation();
+      });
+      syncUnitToggleLabel();
+    }
     const fileInput = el('csvFileInput');
     const dropzone = el('csvDropzone');
     dropzone.addEventListener('click', () => fileInput.click());
