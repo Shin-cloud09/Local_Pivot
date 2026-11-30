@@ -257,7 +257,7 @@
     const lp = region.living_pop[monthKey] || region.living_pop.avg;
     el('simDiagBanner').innerHTML =
       `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 검토 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · 공식 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}/월)<br>` +
-      `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} <strong>전국 공통 가정 안내:</strong> 아래 방문·정착·소비 추정식은 임의 지역 보정치를 넣지 않은 전국 공통 가정 모델입니다. 지역별 실측 차이를 반영하려면 자체 CSV를 업로드하거나 고급 설정 계수를 수정하세요.</span>`;
+      `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} <strong>전국 공통 가정 안내:</strong> 아래 방문·정착·소비 추정식은 임의 지역 보정치를 넣지 않은 전국 공통 가정 모델입니다. 지역별 실측을 반영하려면 자체 CSV 업로드나 고급 설정 계수를 조정해 주세요.</span>`;
 
     ['A', 'B', 'C'].forEach(k => {
       const b = el(`altRecBadge${k}`);
@@ -368,7 +368,7 @@
 
     // P0-07: 방문 관련 소비 추정액 (ROI/순증 소비 오인 방지)
     el('resSpend').textContent = LP.fmtMoney(baseRow.spendMan);
-    el('resEfficiency').textContent = '순증 소비·지자체 세수·투자수익률(ROI)이 아닌 참고 추정치';
+    el('resEfficiency').textContent = '순증 소비·지자체 세수·투자수익률이 아닌 참고 추정치';
 
     // P1-09: Comparison Table (shows comparison mode, remainder, 5-yr fiscal burden, separate spend axis)
     el('compareModeBadge').textContent = costMode === 'budget'

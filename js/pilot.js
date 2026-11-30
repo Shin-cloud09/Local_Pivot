@@ -79,7 +79,7 @@
       guardEl.innerHTML =
         `<strong>[인과관계 검증 한계 및 사후 평가 설계]</strong> ` +
         `${LP.escapeHtml(reg ? reg.full_name : rows[0].region)}의 12개월 방문(${LP.fmt(totalVisits)}회, 전년 동기 대비 <strong>${yoyStr}</strong>)과 외지인 소비(${LP.fmtMoney ? LP.fmtMoney(totalSpendMan) : LP.fmtMan(totalSpendMan)})는 계절성·축제·광역 관광 추세가 혼재된 <strong>군 전체 거시 지표</strong>입니다. ` +
-        `1~4동 규모 빈집 시범사업의 순수 인과효과를 거시 통계로 분리 입증할 수 없으므로, 착수 후에는 <strong>① 시설 자체 예약·방명록·입주 전입 기록(미시 지표)</strong>과 <strong>② 유사 비사업 읍·면 대조군 비교(이중차분법, DiD)</strong>를 병행해야 합니다.`;
+        `1~4동 규모 빈집 시범사업의 순수 인과효과를 거시 통계로 분리 입증할 수 없으므로, 착수 후에는 <strong>① 시설 자체 예약·방명록·입주 전입 기록(미시 지표)</strong>과 <strong>② 유사 비사업 읍·면 대조군 비교(이중차분법)</strong>를 병행해야 합니다.`;
     }
   }
 

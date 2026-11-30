@@ -1,13 +1,41 @@
 /**
- * Local Pivot Native SVG Chart Renderer (Zero External CDN Dependency)
- * - 기관 PC/오프라인 환경에서도 100% 즉시 렌더링되며 A4 보고서에 그대로 삽입 가능
+ * Local Pivot Chart Engine v5
+ * - 온라인 환경: Chart.js 4 기반 고화질 인터랙티브 차트 (호버 툴팁 · 부드러운 애니메이션 · 억/만 원 포맷)
+ * - 오프라인 환경 및 A4 인쇄용 detached 컨테이너: 순수 내장 SVG 자동 폴백
  */
 window.LocalPivotCharts = (() => {
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
+  const fmtKoreanAxis = (n, unit) => {
+    const v = Number(n) || 0;
+    if (unit === '만 원' && Math.abs(v) >= 10000) {
+      const eok = v / 10000;
+      return `${Number.isInteger(eok) ? eok.toLocaleString('ko-KR') : eok.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}억 원`;
+    }
+    return `${fmt(v)}${unit}`;
+  };
 
-  function renderLineChart(container, { labels, values, title, unit = '', color = '#556b2f', decimals = 0 }) {
-    if (!container) return '';
+  const instances = new WeakMap();
+
+  function destroyPrev(container) {
+    const prev = instances.get(container);
+    if (prev) {
+      try { prev.destroy(); } catch {}
+      instances.delete(container);
+    }
+  }
+
+  function makeCanvas(container, heightPx) {
+    destroyPrev(container);
+    container.innerHTML = `<div style="position:relative;width:100%;height:${heightPx}px;"><canvas></canvas></div>`;
+    return container.querySelector('canvas');
+  }
+
+  function canUseChartJs(container) {
+    return typeof window.Chart === 'function' && container && container.isConnected;
+  }
+
+  function renderLineChartSvg(container, { labels, values, title, unit = '', color = '#556b2f', decimals = 0 }) {
     const W = 560, H = 270;
     const pad = { top: 34, right: 20, bottom: 42, left: 66 };
     const iw = W - pad.left - pad.right;
@@ -61,8 +89,90 @@ window.LocalPivotCharts = (() => {
     return svg;
   }
 
-  function renderHorizontalBarChart(container, { labels, values, title, unit = '만 원', colors }) {
+  function renderLineChart(container, opts) {
     if (!container) return '';
+    const { labels, values, title, unit = '', color = '#556b2f', decimals = 0 } = opts;
+    if (!canUseChartJs(container)) return renderLineChartSvg(container, opts);
+
+    const canvas = makeCanvas(container, 290);
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 260);
+    grad.addColorStop(0, `${color}33`);
+    grad.addColorStop(1, `${color}04`);
+
+    const shortLabels = labels.map(lb => (lb.length === 7 ? lb.slice(2) : lb));
+    const chart = new window.Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: shortLabels,
+        datasets: [{
+          label: title,
+          data: values.map(v => Number(v) || 0),
+          borderColor: color,
+          backgroundColor: grad,
+          borderWidth: 2.8,
+          tension: 0.3,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: color,
+          pointBorderWidth: 2.2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: title,
+            align: 'start',
+            color: '#252c1b',
+            font: { size: 13.5, weight: 'bold', family: 'Pretendard, Malgun Gothic, sans-serif' },
+            padding: { bottom: 12 }
+          },
+          tooltip: {
+            backgroundColor: '#2b331f',
+            titleColor: '#faf8f2',
+            bodyColor: '#faf8f2',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              title: (items) => labels[items[0].dataIndex] || items[0].label,
+              label: (item) => {
+                const raw = Number(item.raw) || 0;
+                const valStr = decimals > 0
+                  ? raw.toLocaleString('ko-KR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+                  : fmtKoreanAxis(raw, unit);
+                return decimals > 0 ? ` ${valStr}${unit}` : ` ${valStr}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#5c634d', font: { size: 11 } }
+          },
+          y: {
+            grid: { color: '#eae6d9' },
+            ticks: {
+              color: '#5c634d',
+              font: { size: 11 },
+              callback: (v) => decimals > 0 ? Number(v).toFixed(decimals) : fmtKoreanAxis(v, unit === '만 원' ? '만 원' : '')
+            }
+          }
+        }
+      }
+    });
+    instances.set(container, chart);
+    return '';
+  }
+
+  function renderHorizontalBarChartSvg(container, { labels, values, title, unit = '만 원', colors }) {
     const W = 560, H = 270;
     const pad = { top: 34, right: 112, bottom: 20, left: 82 };
     const iw = W - pad.left - pad.right;
@@ -92,8 +202,69 @@ window.LocalPivotCharts = (() => {
     return svg;
   }
 
-  function renderSensitivityBarChart(container, rows) {
+  function renderHorizontalBarChart(container, opts) {
     if (!container) return '';
+    const { labels, values, title, unit = '만 원', colors } = opts;
+    if (!canUseChartJs(container)) return renderHorizontalBarChartSvg(container, opts);
+
+    const canvas = makeCanvas(container, 290);
+    const palette = colors || ['#556b2f', '#6b7f3e', '#8b7355', '#9aa678', '#b59c7b', '#c6cbb4'];
+    const chart = new window.Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: title,
+          data: values.map(v => Number(v) || 0),
+          backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+          borderRadius: 6,
+          barThickness: 22
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          title: {
+            display: true,
+            text: title,
+            align: 'start',
+            color: '#252c1b',
+            font: { size: 13.5, weight: 'bold', family: 'Pretendard, Malgun Gothic, sans-serif' },
+            padding: { bottom: 12 }
+          },
+          tooltip: {
+            backgroundColor: '#2b331f',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: (item) => ` ${fmtKoreanAxis(item.raw, unit)} (${fmt(item.raw)}${unit})`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: '#eae6d9' },
+            ticks: {
+              color: '#5c634d',
+              font: { size: 10.5 },
+              callback: (v) => fmtKoreanAxis(v, unit)
+            }
+          },
+          y: {
+            grid: { display: false },
+            ticks: { color: '#252c1b', font: { size: 12, weight: 'bold' } }
+          }
+        }
+      }
+    });
+    instances.set(container, chart);
+    return '';
+  }
+
+  function renderSensitivityBarChartSvg(container, rows) {
     const W = 540, H = 250;
     const pad = { top: 42, right: 24, bottom: 38, left: 24 };
     const ih = H - pad.top - pad.bottom;
@@ -127,8 +298,85 @@ window.LocalPivotCharts = (() => {
       <line x1="${pad.left}" y1="${pad.top + ih}" x2="${W - pad.right}" y2="${pad.top + ih}" stroke="#cfc9b6" stroke-width="1.2" />
       ${groups}
     </svg>`;
-    container.innerHTML = svg;
+    if (container) container.innerHTML = svg;
     return svg;
+  }
+
+  function renderSensitivityBarChart(container, rows) {
+    if (!container) return '';
+    // Always generate SVG snapshot string for A4 print export
+    const svgForPrint = renderSensitivityBarChartSvg(null, rows);
+    if (!canUseChartJs(container)) {
+      container.innerHTML = svgForPrint;
+      return svgForPrint;
+    }
+
+    const canvas = makeCanvas(container, 270);
+    const chart = new window.Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: rows.map(r => `${r.label} (${r.occ}%)`),
+        datasets: [
+          {
+            label: '연간 예상 방문(회)',
+            data: rows.map(r => r.visits),
+            backgroundColor: '#556b2f',
+            borderRadius: 6,
+            yAxisID: 'yVisits'
+          },
+          {
+            label: '방문 관련 소비 추정',
+            data: rows.map(r => r.spendMan),
+            backgroundColor: '#8b7355',
+            borderRadius: 6,
+            yAxisID: 'ySpend'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: { color: '#252c1b', font: { size: 11.5, weight: 'bold' }, boxWidth: 12 }
+          },
+          tooltip: {
+            backgroundColor: '#2b331f',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: (item) => item.datasetIndex === 0
+                ? ` 연간 방문: ${fmt(item.raw)}회`
+                : ` 소비 추정: ${fmtKoreanAxis(item.raw, '만 원')}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: '#252c1b', font: { size: 12, weight: 'bold' } }
+          },
+          yVisits: {
+            type: 'linear',
+            position: 'left',
+            beginAtZero: true,
+            grid: { color: '#eae6d9' },
+            ticks: { color: '#556b2f', font: { size: 10.5 }, callback: v => `${fmt(v)}회` }
+          },
+          ySpend: {
+            type: 'linear',
+            position: 'right',
+            beginAtZero: true,
+            grid: { drawOnChartArea: false },
+            ticks: { color: '#8b7355', font: { size: 10.5 }, callback: v => fmtKoreanAxis(v, '만 원') }
+          }
+        }
+      }
+    });
+    instances.set(container, chart);
+    return svgForPrint;
   }
 
   return { renderLineChart, renderHorizontalBarChart, renderSensitivityBarChart };

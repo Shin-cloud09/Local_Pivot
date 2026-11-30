@@ -447,6 +447,118 @@ window.LocalPivot = (() => {
       try { dismissed = localStorage.getItem(GUIDE_KEY) === '1'; } catch {}
       if (!dismissed) modal.classList.add('open');
     }
+
+    initMobileAndQr();
+  }
+
+  /**
+   * 모바일 환경 자동 감지 및 전 페이지 공통 QR 접속 모달 주입
+   */
+  function initMobileAndQr() {
+    const syncDeviceClass = () => {
+      const uaMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      const narrow = window.innerWidth <= 768;
+      const isMobile = narrow || (uaMobile && window.innerWidth <= 920);
+      document.documentElement.classList.toggle('is-mobile', isMobile);
+      document.documentElement.dataset.device = isMobile ? 'mobile' : 'desktop';
+    };
+    syncDeviceClass();
+    window.addEventListener('resize', debounce(syncDeviceClass, 120));
+
+    // Inject '모바일 QR' button into GNB status area
+    const statusBox = document.querySelector('.gnb-status');
+    if (statusBox && !document.getElementById('openQrBtn')) {
+      const qrBtn = document.createElement('button');
+      qrBtn.type = 'button';
+      qrBtn.id = 'openQrBtn';
+      qrBtn.className = 'guide-open-btn';
+      qrBtn.textContent = '모바일 QR';
+      statusBox.appendChild(qrBtn);
+    }
+
+    if (document.getElementById('lpQrModal')) return;
+    const qrModal = document.createElement('div');
+    qrModal.id = 'lpQrModal';
+    qrModal.className = 'modal-backdrop';
+    qrModal.setAttribute('role', 'dialog');
+    qrModal.setAttribute('aria-modal', 'true');
+    qrModal.setAttribute('aria-labelledby', 'lpQrTitle');
+    qrModal.innerHTML = `
+      <div class="modal-box" style="width:min(94%, 440px);text-align:center;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span class="badge badge-accent">스마트폰 즉시 연동</span>
+          <button type="button" id="lpQrCloseBtn" class="btn btn-sm" aria-label="닫기">닫기 ✕</button>
+        </div>
+        <h2 id="lpQrTitle" style="margin-top:12px;">모바일 QR 접속</h2>
+        <p style="margin:0 0 12px;font-size:13.2px;color:#5c634d;">
+          스마트폰 카메라로 아래 QR 코드를 스캔하면 현재 보고 있는 지역·화면 그대로 모바일 최적화 화면이 열립니다.
+        </p>
+        <div id="lpQrCanvasWrap" class="qr-box"></div>
+        <div id="lpQrUrlText" class="qr-url"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" id="lpQrCopyBtn" class="btn btn-primary btn-sm">접속 링크 복사</button>
+        </div>
+        <p id="lpQrCopyMsg" style="margin:8px 0 0;font-size:12.2px;color:#556b2f;font-weight:700;min-height:18px;"></p>
+      </div>
+    `;
+    document.body.appendChild(qrModal);
+
+    function getShareUrl() {
+      const st = getState();
+      const pageFile = (window.location.pathname.split('/').pop() || 'index.html');
+      const isLocal = window.location.protocol === 'file:' ||
+        ['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const base = isLocal
+        ? `https://shin-cloud09.github.io/Local_Pivot/${pageFile}`
+        : `${window.location.origin}${window.location.pathname}`;
+      const qs = new URLSearchParams();
+      if (st.regionCode) qs.set('region', st.regionCode);
+      if (st.scenarioKey) qs.set('scenario', st.scenarioKey);
+      return `${base}?${qs.toString()}`;
+    }
+
+    function openQr() {
+      const url = getShareUrl();
+      const wrap = document.getElementById('lpQrCanvasWrap');
+      const urlEl = document.getElementById('lpQrUrlText');
+      const msgEl = document.getElementById('lpQrCopyMsg');
+      if (urlEl) urlEl.textContent = url;
+      if (msgEl) msgEl.textContent = '';
+
+      if (wrap) {
+        if (typeof window.qrcode === 'function') {
+          try {
+            const qr = window.qrcode(0, 'M');
+            qr.addData(url);
+            qr.make();
+            wrap.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
+          } catch {
+            wrap.innerHTML = '<div style="padding:20px;color:#5c634d;font-size:12.5px;">QR 생성 실패 — 아래 링크 복사를 이용하세요.</div>';
+          }
+        } else {
+          wrap.innerHTML = '<div style="padding:20px;color:#5c634d;font-size:12.5px;">오프라인 환경입니다. 아래 배포 주소를 모바일 브라우저에 입력하세요.</div>';
+        }
+      }
+      qrModal.classList.add('open');
+    }
+
+    const closeQr = () => qrModal.classList.remove('open');
+    const openBtn = document.getElementById('openQrBtn');
+    if (openBtn) openBtn.addEventListener('click', openQr);
+    document.getElementById('lpQrCloseBtn').addEventListener('click', closeQr);
+    qrModal.addEventListener('click', (e) => { if (e.target === qrModal) closeQr(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && qrModal.classList.contains('open')) closeQr();
+    });
+    document.getElementById('lpQrCopyBtn').addEventListener('click', async () => {
+      const msgEl = document.getElementById('lpQrCopyMsg');
+      try {
+        await navigator.clipboard.writeText(getShareUrl());
+        if (msgEl) msgEl.textContent = '모바일 접속 링크를 클립보드에 복사했습니다.';
+      } catch {
+        if (msgEl) msgEl.textContent = '클립보드 복사가 제한되었습니다. 위 주소를 직접 복사하세요.';
+      }
+    });
   }
 
   function debounce(fn, wait = 120) {

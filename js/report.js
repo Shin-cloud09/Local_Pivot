@@ -131,7 +131,7 @@
     `).join('');
 
     document.getElementById('sec04Text').textContent =
-      `[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 호당 정착 ${scn.residentGainPerUnit}명, 1회 방문당 추정 소비액 ${LP.fmtMan(sim.perVisitSpendMan, 1)}, 소비 승수 ${scn.spendMultiplier}배(전국 공통 가정). 방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률(ROI)이 아닙니다. 사전검토 상태('${feas.label}')는 자체 점검 결과이며 공식 인허가·승인이 아닙니다.`;
+      `[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 호당 정착 ${scn.residentGainPerUnit}명, 1회 방문당 추정 소비액 ${LP.fmtMan(sim.perVisitSpendMan, 1)}, 소비 승수 ${scn.spendMultiplier}배(전국 공통 가정). 방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률이 아닙니다. 사전검토 상태('${feas.label}')는 자체 점검 결과이며 공식 인허가·승인이 아닙니다.`;
 
     document.getElementById('kpiTargetItem').textContent =
       `성과관리 지표: ${scn.kpiText}를 사업 전 기준선과 함께 정기 집계`;
@@ -178,7 +178,7 @@
       `구분\t가동률\t${scn.capacityLabel}\t연간 방문(회)\t신규 정착(명)\t방문 관련 소비 추정`,
       ...sim.rows.map(r => `${r.label}\t${r.occ}%\t${LP.fmt(r.activeDays)} ${scn.capacityUnit}\t${LP.fmt(r.visits)}회\t${LP.fmt(r.settlers)}명\t${LP.fmtMoney(r.spendMan)}`),
       ``,
-      `※ 본 수치는 [가정] 기반 사전검토 추정치이며 순증 소비·투자수익률(ROI)을 보장하지 않습니다.`
+      `※ 본 수치는 [가정] 기반 사전검토 추정치이며 순증 소비·투자수익률을 보장하지 않습니다.`
     ];
     return lines.join('\n');
   }
@@ -255,7 +255,7 @@
       <h2>4. 적용 가정 및 해석 한계</h2>
       <ul>
         <li>[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 호당 정착 ${scn.residentGainPerUnit}명, 1회 방문 소비 ${LP.fmtMan(sim.perVisitSpendMan, 1)}, 승수 ${scn.spendMultiplier}배 (전국 공통 가정).</li>
-        <li>방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률(ROI)이 아님. 본 보고서는 내부 사전검토 초안임.</li>
+        <li>방문 횟수(회)는 중복 포함 연인원이며, 방문 관련 소비 추정액은 순증 소비·투자수익률이 아님. 본 보고서는 내부 사전검토 초안임.</li>
       </ul>
 
       <h2>5. 착수 전 현장·행정 확인사항 (사전검토: ${LP.escapeHtml(feas.label)})</h2>
