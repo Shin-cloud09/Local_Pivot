@@ -1,5 +1,5 @@
 {
-  "synced_at_kst": "2026. 11. 30. 오후 7:26:56",
+  "synced_at_kst": "2026. 11. 30. PM 7:40:28",
   "tour_api_4": {
     "43800": {
       "name": "충청북도 단양군",
@@ -26,5 +26,10 @@
       "lodging": 1
     }
   },
-  "building_hub": null
+  "building_hub": {
+    "resultCode": "00",
+    "resultMsg": "NORMAL SERVICE",
+    "sample_address": "충청북도 단양군 단양읍 28번지",
+    "sample_regstr": "일반건축물"
+  }
 }
