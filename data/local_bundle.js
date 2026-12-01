@@ -3387,9 +3387,9 @@ window.LOCAL_PIVOT_DATA["data/sgg_non_target_names.json"] = {
   "52710": "전북특별자치도 완주군"
 };
 window.LOCAL_PIVOT_DATA["data/api_sync_meta.json"] = {
-  "last_checked_kst": "2026. 11. 30. PM 7:40:28",
+  "last_checked_kst": "2026. 12. 2. AM 12:28:14",
   "mode": "api_sync_enabled",
-  "note": "집계표-화면 수치 100% 일치를 위해 대시보드는 검증된 JSON 스냅샷을 기본 탑재하며, 무료 공공 API(TourAPI 4.0 · 건축HUB) 동기화 결과를 함께 투명하게 공개합니다.",
+  "note": "집계표-화면 수치 100% 일치를 위해 대시보드는 검증된 공식 스냅샷을 기본 탑재하며, 보조 공공 API(TourAPI 4.0 · 건축HUB) 동기화 결과를 투명하게 공개합니다.",
   "apis": [
     {
       "id": "tour_api_4",
@@ -3406,7 +3406,7 @@ window.LOCAL_PIVOT_DATA["data/api_sync_meta.json"] = {
   ]
 };
 window.LOCAL_PIVOT_DATA["data/api_live_enrichment.json"] = {
-  "synced_at_kst": "2026. 11. 30. PM 7:40:28",
+  "synced_at_kst": "2026. 12. 2. AM 12:28:14",
   "tour_api_4": {
     "43800": {
       "name": "충청북도 단양군",
