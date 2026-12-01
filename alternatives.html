@@ -282,12 +282,12 @@
           <div class="kpi-sub" id="resFiscalSub">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label"><span>연간 예상 방문 (기준)</span> <span class="tag-cert tag-assumed">[가정]</span></div>
-          <div class="kpi-val" id="resVisits">—</div>
+          <div class="kpi-label"><span>생활인구 증가 (체류 · 정착)</span> <span class="tag-cert tag-assumed">[가정]</span></div>
+          <div class="kpi-val" id="resVisits" style="font-size:1.22rem;">—</div>
           <div class="kpi-sub" id="resVisitsSub">—</div>
         </div>
         <div class="kpi highlight">
-          <div class="kpi-label"><span>방문 관련 소비 추정액</span> <span class="tag-cert tag-assumed">[가정]</span></div>
+          <div class="kpi-label"><span>체류 관련 소비 추정</span> <span class="tag-cert tag-assumed">[가정]</span></div>
           <div class="kpi-val" id="resSpend">—</div>
           <div class="kpi-sub" id="resEfficiency">—</div>
         </div>
@@ -302,13 +302,13 @@
           <table>
             <thead>
               <tr>
-                <th>대안 유형</th>
+                <th>대안 유형 (특화 축)</th>
                 <th class="num">전환 호수 (잔액)</th>
                 <th class="num">초기비 (연운영비)</th>
                 <th class="num">5년 누적 재정부담</th>
-                <th class="num">연간 방문(회)</th>
-                <th class="num">신규 정착(명)</th>
-                <th class="num">방문 관련 소비 추정</th>
+                <th class="num">체류인구 증가 (월/연)</th>
+                <th class="num">신규 정착 (명)</th>
+                <th class="num">체류 소비 추정</th>
               </tr>
             </thead>
             <tbody id="compareAllBody"></tbody>
@@ -326,9 +326,9 @@
                 <th>구분</th>
                 <th class="num">가동률</th>
                 <th class="num" id="sensCapHeader">연간 운영일수</th>
-                <th class="num">연간 방문(회)</th>
-                <th class="num">신규 정착(명)</th>
-                <th class="num">방문 관련 소비 추정</th>
+                <th class="num">체류인구 증가 (월/연)</th>
+                <th class="num">신규 정착 (명)</th>
+                <th class="num">체류 소비 추정</th>
               </tr>
             </thead>
             <tbody id="sensitivityBody"></tbody>
@@ -353,15 +353,16 @@
         </h2>
         <div class="toolbar">
           <label class="field">
-            목표 항목
+            목표 항목 (생활인구 = 체류 + 정착)
             <select id="goalType">
-              <option value="visits">목표 연간 방문 횟수 (회)</option>
-              <option value="settlers">목표 신규 정착 인원 (명)</option>
+              <option value="monthlyStay">월평균 체류인구 증가 (명/월)</option>
+              <option value="visits">연간 누적 체류(방문) (회/년)</option>
+              <option value="settlers">신규 정착(등록인구) 증가 (명)</option>
             </select>
           </label>
           <label class="field">
             달성 목표치
-            <input type="number" id="goalTarget" min="1" step="10" value="1200" />
+            <input type="number" id="goalTarget" min="1" step="10" value="100" />
           </label>
         </div>
         <div id="goalSeekResult" class="info-box"></div>

@@ -703,17 +703,22 @@
     function runGoalSeek(activeScn, occRate, budgetMan, custom, capEnabled) {
       const goalType = el('goalType').value, goalTarget = Number(el('goalTarget').value), outBox = el('goalSeekResult');
       if (!Number.isFinite(goalTarget) || goalTarget <= 0) { outBox.innerHTML = '0보다 큰 목표 수치를 입력하세요.'; return null; }
-      const perUnitAnnualAt100 = goalType === 'visits' ? activeScn.monthlyVisitorsPerUnit * 12 : activeScn.residentGainPerUnit;
-      if (perUnitAnnualAt100 <= 0) {
-        outBox.innerHTML = `<strong>${LP.escapeHtml(activeScn.name)}</strong>은 해당 목표 항목의 가정 계수가 0이므로 산출할 수 없습니다.`;
+      const perUnitAt100 = goalType === 'monthlyStay'
+        ? activeScn.monthlyVisitorsPerUnit
+        : (goalType === 'visits' ? activeScn.monthlyVisitorsPerUnit * 12 : activeScn.residentGainPerUnit);
+      if (perUnitAt100 <= 0) {
+        outBox.innerHTML =
+          `<strong>${LP.escapeHtml(activeScn.name)}</strong>은(는) <strong>체류인구 확대 특화 대안</strong>으로 기본 신규 정착(전입) 인원이 0명입니다.<br>` +
+          `<span style="color:#5c634d;">• 체류인구 목표를 역산하려면 목표 항목을 <strong>'월평균 체류인구 증가 (명/월)'</strong>로 선택하세요.<br>` +
+          `• 신규 정착(전입) 목표를 역산하려면 <strong>C. 귀농·귀촌 정착(또는 B. 청년 창업)</strong>을 선택하거나, 3-1단계 [고급 설정]에서 정착 계수를 직접 입력해 주세요.</span>`;
         return null;
       }
-      const reqUnitsAtOcc = occRate > 0 ? Math.ceil(goalTarget / (perUnitAnnualAt100 * (occRate / 100))) : Infinity;
+      const reqUnitsAtOcc = occRate > 0 ? Math.ceil(goalTarget / (perUnitAt100 * (occRate / 100))) : Infinity;
       const reqInitBudgetMan = Number.isFinite(reqUnitsAtOcc) ? reqUnitsAtOcc * activeScn.initCostMan : Infinity;
       let affordableUnits = (activeScn.initCostMan > 0 && budgetMan > 0) ? Math.floor(budgetMan / activeScn.initCostMan) : 0;
       const cappedUnits = Boolean(custom && capEnabled && affordableUnits > custom.candidateUnits);
       if (cappedUnits) affordableUnits = custom.candidateUnits;
-      const reqOccAtBudget = affordableUnits > 0 ? (goalTarget / (affordableUnits * perUnitAnnualAt100)) * 100 : Infinity;
+      const reqOccAtBudget = affordableUnits > 0 ? (goalTarget / (affordableUnits * perUnitAt100)) * 100 : Infinity;
 
       const warnings = [];
       if (occRate <= 0) warnings.push('기준 가동률이 0%이므로 필요 호수를 산출할 수 없습니다.');
@@ -723,7 +728,7 @@
         warnings.push(`필요 최소 호수(${LP.fmt(reqUnitsAtOcc)}호)가 보유 후보주택(${LP.fmt(custom.candidateUnits)}동)을 초과합니다.`);
       }
 
-      const unitLbl = goalType === 'visits' ? '회' : '명';
+      const unitLbl = goalType === 'monthlyStay' ? '명/월' : (goalType === 'visits' ? '회/년' : '명');
       const unitsLine = Number.isFinite(reqUnitsAtOcc)
         ? `최소 <strong>${LP.fmt(reqUnitsAtOcc)}호</strong> 필요 (예상 초기비 <strong>${LP.fmtMoney(reqInitBudgetMan)}</strong>)`
         : '<strong>산출 불가 (가동률 1% 이상 필요)</strong>';
@@ -816,10 +821,9 @@
       el('costNote').textContent = costNoteText;
 
       if (el('simInsightBox')) {
-        const effectSummary = baseRow.settlers > 0
-          ? `연간 약 <strong>${LP.fmt(baseRow.visits)}회 방문</strong> 및 <strong>신규 정착 ${LP.fmt(baseRow.settlers)}명</strong>`
-          : `연간 약 <strong>${LP.fmt(baseRow.visits)}회 방문</strong>(소비 추정 <strong>${LP.fmtMoney(baseRow.spendMan)}</strong>)`;
-        el('simInsightBox').innerHTML = `<strong>결과 한줄 해석:</strong> ${LP.escapeHtml(region.sigungu_name)}에 <strong>${LP.escapeHtml(activeScn.name)} ${LP.fmt(units)}호</strong>를 추진하면 5년 재정부담은 <strong>${LP.fmtMoney(fiveYearTotalMan)}</strong>이며, 기준 가동률(${occRate}%)에서 ${effectSummary}이 예상됩니다.`;
+        const stayPart = `체류인구 <strong>월 +${LP.fmt(baseRow.monthlyStay)}명</strong>(연 ${LP.fmt(baseRow.visits)}회)`;
+        const settlePart = baseRow.settlers > 0 ? ` · 신규 정착 <strong>+${LP.fmt(baseRow.settlers)}명</strong>` : ' · 정착은 0명(체류 특화)';
+        el('simInsightBox').innerHTML = `<strong>결과 한줄 해석:</strong> ${LP.escapeHtml(region.sigungu_name)}에 <strong>${LP.escapeHtml(activeScn.name)} ${LP.fmt(units)}호</strong> 추진 시 5년 재정부담은 <strong>${LP.fmtMoney(fiveYearTotalMan)}</strong>이며, 기준 가동률(${occRate}%)에서 ${stayPart}${settlePart}의 <strong>생활인구 확대</strong>가 예상됩니다.`;
       }
 
       el('resUnitsLabel').innerHTML = `<span>전환 규모 · ${LP.escapeHtml(activeScn.capacityLabel)}</span> ${LP.certBadge('calc')}`;
@@ -827,10 +831,10 @@
       el('resUnitsSub').textContent = `${LP.fmt(baseRow.activeDays)} ${activeScn.capacityUnit} (가동률 ${occRate}%)`;
       el('resFiscal').textContent = LP.fmtMoney(fiveYearTotalMan);
       el('resFiscalSub').textContent = `초기 ${LP.fmtMoney(initTotalMan)} + 5년 운영 ${LP.fmtMoney(opTotalMan * 5)}`;
-      el('resVisits').textContent = `${LP.fmt(baseRow.visits)}회`;
-      el('resVisitsSub').textContent = `보수 ${LP.fmt(rows[0].visits)} ~ 낙관 ${LP.fmt(rows[2].visits)}회 (정착 ${LP.fmt(baseRow.settlers)}명 별도)`;
+      el('resVisits').textContent = `체류 월 +${LP.fmt(baseRow.monthlyStay)}명`;
+      el('resVisitsSub').textContent = `연 ${LP.fmt(baseRow.visits)}회 (보수 ${LP.fmt(rows[0].monthlyStay)} ~ 낙관 ${LP.fmt(rows[2].monthlyStay)}명/월) · 정착 +${LP.fmt(baseRow.settlers)}명`;
       el('resSpend').textContent = LP.fmtMoney(baseRow.spendMan);
-      el('resEfficiency').textContent = '순증 소비·지자체 세수·투자수익률이 아닌 참고 추정치';
+      el('resEfficiency').textContent = '체류 관련 소비 추정 (순증 소비·투자수익률 아님)';
 
       el('compareModeBadge').textContent = costMode === 'budget' ? `동일 예산(${LP.fmtMoney(budgetMan)}) 기준` : `동일 규모(${LP.fmt(rawUnits)}호) 기준`;
       el('compareAllBody').innerHTML = ['A', 'B', 'C'].map(k => {
@@ -838,12 +842,12 @@
         const u = c.valid ? c.units : 0, initM = u * p.initCostMan, opM = u * p.opCostMan, fiveM = initM + opM * 5;
         const mid = LP.estimateRows(p, u, occRate, perVisitSpendMan)[1];
         return `<tr class="${k === activeKey ? 'row-highlight' : ''}">
-          <td><strong>${LP.escapeHtml(p.short)}</strong> ${k === diag.recommendedKey ? '<span class="badge badge-accent">우선 후보</span>' : ''}<br><small style="color:#5c634d;">초기 ${LP.fmtMoney(p.initCostMan)} · 연운영 ${LP.fmtMoney(p.opCostMan)}</small></td>
+          <td><strong>${LP.escapeHtml(p.short)}</strong> <span class="badge badge-earth">${LP.escapeHtml(p.focusTag || '')}</span> ${k === diag.recommendedKey ? '<span class="badge badge-accent">우선 후보</span>' : ''}<br><small style="color:#5c634d;">초기 ${LP.fmtMoney(p.initCostMan)} · 연운영 ${LP.fmtMoney(p.opCostMan)}</small></td>
           <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">잔액 ${LP.fmtMoney(c.budgetRemainderMan)}</small>` : ''}</td>
           <td class="num">${LP.fmtMoney(initM)}<br><small style="color:#5c634d;">연운영 ${LP.fmtMoney(opM)}</small></td>
           <td class="num"><strong>${LP.fmtMoney(fiveM)}</strong></td>
-          <td class="num">${LP.fmt(mid.visits)}회</td>
-          <td class="num">${LP.fmt(mid.settlers)}명</td>
+          <td class="num"><strong>월 +${LP.fmt(mid.monthlyStay)}명</strong><br><small style="color:#5c634d;">연 ${LP.fmt(mid.visits)}회</small></td>
+          <td class="num"><strong>+${LP.fmt(mid.settlers)}명</strong></td>
           <td class="num">${LP.fmtMoney(mid.spendMan)}</td>
         </tr>`;
       }).join('');
@@ -853,7 +857,8 @@
         <tr class="${i === 1 ? 'row-highlight' : ''}">
           <td>${r.label}</td><td class="num">${r.occ}%</td>
           <td class="num">${LP.fmt(r.activeDays)} ${activeScn.capacityUnit}</td>
-          <td class="num">${LP.fmt(r.visits)}회</td><td class="num">${LP.fmt(r.settlers)}명</td>
+          <td class="num">월 +${LP.fmt(r.monthlyStay)}명 <small style="color:#5c634d;">(연 ${LP.fmt(r.visits)}회)</small></td>
+          <td class="num">+${LP.fmt(r.settlers)}명</td>
           <td class="num">${LP.fmtMoney(r.spendMan)}</td>
         </tr>`).join('');
 
@@ -1082,7 +1087,8 @@
         <tr class="${i === 1 ? 'row-highlight' : ''}">
           <td>${r.label}</td><td class="num">${r.occ}%</td>
           <td class="num">${LP.fmt(r.activeDays)} ${scn.capacityUnit}</td>
-          <td class="num">${LP.fmt(r.visits)}회</td><td class="num">${LP.fmt(r.settlers)}명</td>
+          <td class="num">월 +${LP.fmt(r.monthlyStay ?? Math.round(r.visits / 12))}명 (연 ${LP.fmt(r.visits)}회)</td>
+          <td class="num">+${LP.fmt(r.settlers)}명</td>
           <td class="num">${LP.fmtMoney(r.spendMan)}</td>
         </tr>`).join('');
 
@@ -1101,7 +1107,7 @@
         : '[공식·가정] 공개자료 및 전국 공통 예시 가정값 기준';
       const tableRows = sim.rows.map((r, i) => `
         <tr style="${i === 1 ? 'background:#eef2e5;font-weight:bold;' : ''}">
-          <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeDays)} ${LP.escapeHtml(scn.capacityUnit)}</td><td>${LP.fmt(r.visits)}회</td><td>${LP.fmt(r.settlers)}명</td><td>${LP.fmtMoney(r.spendMan)}</td>
+          <td>${r.label}</td><td>${r.occ}%</td><td>${LP.fmt(r.activeDays)} ${LP.escapeHtml(scn.capacityUnit)}</td><td>월 +${LP.fmt(r.monthlyStay ?? Math.round(r.visits / 12))}명 (연 ${LP.fmt(r.visits)}회)</td><td>+${LP.fmt(r.settlers)}명</td><td>${LP.fmtMoney(r.spendMan)}</td>
         </tr>`).join('');
       return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>빈집 재생 시범사업 사전검토 보고서</title>
       <style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:9.2pt/1.46 'Malgun Gothic',sans-serif;color:#252c1b;background:#faf8f2;margin:0}main{max-width:210mm;background:#fff;margin:10px auto;padding:11mm;border:1px solid #ddd8c8}.top-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}.approval{border-collapse:collapse;font-size:8.2pt}.approval th,.approval td{border:1px solid #8f967f;padding:2px 9px;text-align:center}.approval td{height:32px;width:50px}h1{font-size:16.5pt;margin:.1em 0 .25em}h2{font-size:10.5pt;color:#556b2f;border-bottom:1.5px solid #556b2f;padding-bottom:2px;margin:.75em 0 .35em}.tag{color:#556b2f;font-weight:800;font-size:8.5pt;margin:0}.meta{font-size:8.8pt;color:#5c634d;border-bottom:1px solid #ddd8c8;padding:3px 0;margin:0 0 4px}ul{padding-left:1.25em;margin:.2em 0 .4em}table.data{width:100%;border-collapse:collapse;margin:5px 0;font-size:8.8pt}table.data th,table.data td{border:1px solid #ddd8c8;padding:4px 6px;text-align:left}table.data th{background:#f3f0e6}.svg-wrap{max-width:440px;margin:6px auto;border:1px solid #ddd8c8;border-radius:6px;padding:4px}.print-bar{text-align:center;margin:10px 0}.print-bar button{background:#556b2f;color:#fff;border:none;padding:8px 18px;border-radius:6px;cursor:pointer;font-weight:bold}@media print{body{background:#fff}main{margin:0;padding:0;border:none;max-width:none}.print-bar{display:none}}</style></head><body>

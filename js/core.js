@@ -13,7 +13,8 @@ window.LocalPivot = (() => {
       key: 'A',
       name: '체류형 워케이션',
       short: 'A. 워케이션',
-      summary: '원격근무·단기체류 방문객 유치',
+      focusTag: '체류 특화',
+      summary: '원격근무·단기체류로 체류인구 확대',
       capacityLabel: '연간 운영일수 (좌석·체류)',
       capacityUnit: '운영일',
       monthlyVisitorsPerUnit: 16,
@@ -22,13 +23,14 @@ window.LocalPivot = (() => {
       initCostMan: 8000,
       opCostMan: 1200,
       refText: '거점 사례 10억~55억 원 참고',
-      kpiText: '실이용 좌석·운영일, 가동률, 방문 횟수'
+      kpiText: '월평균 체류인구, 실이용 좌석·운영일, 가동률'
     },
     B: {
       key: 'B',
       name: '청년 로컬 창업',
       short: 'B. 청년 창업',
-      summary: '주거·창업 복합 공간으로 상권 연계',
+      focusTag: '체류·정착 복합',
+      summary: '창업 공간·주거 연계로 체류·정착 동시 확대',
       capacityLabel: '연간 영업·운영일수',
       capacityUnit: '영업일',
       monthlyVisitorsPerUnit: 20,
@@ -37,13 +39,14 @@ window.LocalPivot = (() => {
       initCostMan: 9000,
       opCostMan: 1500,
       refText: '함양 1억 8,000만+운영 1억 · 영월 47억 8,900만 참고',
-      kpiText: '영업일, 방문·거래 건수, 입점 유지율'
+      kpiText: '월평균 체류·방문, 입점 유지율, 지역 전입'
     },
     C: {
       key: 'C',
       name: '귀농·귀촌 정착',
       short: 'C. 귀농·귀촌',
-      summary: '장기 거주 지원으로 정주 인구 유입',
+      focusTag: '정착 특화',
+      summary: '장기 거주 지원으로 정착(등록)인구 확대',
       capacityLabel: '연간 입주·거주일수',
       capacityUnit: '입주일',
       monthlyVisitorsPerUnit: 4,
@@ -52,7 +55,7 @@ window.LocalPivot = (() => {
       initCostMan: 6000,
       opCostMan: 300,
       refText: '단양 희망둥지(최대 6,000만) · 고흥 새뜰하우스(6,000만~8,000만) 공고 한도 참고',
-      kpiText: '입주 가구, 입주 인원, 6개월·1년 정착 유지'
+      kpiText: '신규 전입 가구·인원, 6개월·1년 정착 유지'
     }
   };
 
@@ -340,11 +343,12 @@ window.LocalPivot = (() => {
     return ['보수적', '기준', '낙관적'].map((label, i) => {
       const occ = Math.max(0, Math.min(100, occRate + (i - 1) * 10));
       const activeDays = Math.round(units * 365 * (occ / 100));
+      const monthlyStay = Math.round(units * scn.monthlyVisitorsPerUnit * (occ / 100));
       const visits = Math.round(units * scn.monthlyVisitorsPerUnit * 12 * (occ / 100));
       const settlers = Math.round(units * scn.residentGainPerUnit * (occ / 100));
       const spendMan = Math.round(visits * perVisitSpendMan * scn.spendMultiplier);
       const capacityWarn = visits > activeDays * 2;
-      return { label, occ, activeDays, visits, settlers, spendMan, capacityWarn };
+      return { label, occ, activeDays, monthlyStay, visits, settlers, spendMan, capacityWarn };
     });
   }
 
