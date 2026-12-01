@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Local Pivot | 3. 대안 시뮬레이션 — 빈집 재생 비교</title>
-  <link rel="stylesheet" href="css/style.css?v=v5" />
+  <link rel="stylesheet" href="css/style.css?v=v6" />
 </head>
-<body>
+<body data-page="alternatives">
   <header class="gnb">
     <div class="wrap gnb-inner">
       <a class="brand" href="index.html">
@@ -33,9 +33,6 @@
       <div>
         <p class="eyebrow">STEP 3 · 대안 시뮬레이션</p>
         <h1>3대 빈집 재생 대안 비교 및 5년 재정부담 시뮬레이터</h1>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="toggleMoneyUnitBtn" class="btn btn-sm">표기: 억·만 원</button>
       </div>
     </div>
   </section>
@@ -186,7 +183,7 @@
               </label>
               <span id="altRecBadgeC" class="badge badge-accent" style="display:none;">우선 후보</span>
             </div>
-            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 입주·거주일수 (공고 한도 참고)</div>
+            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 입주·거주일수 (공고 한도 참고) <span class="tag-cert tag-assumed">[가정]</span></div>
             <div class="grid-2" style="gap:8px;">
               <label class="field">호당 초기비(만 원)<input type="number" id="initCostC" min="100" step="500" value="6000" /></label>
               <label class="field">호당 연운영비(만 원)<input type="number" id="opCostC" min="0" step="100" value="300" /></label>
@@ -247,7 +244,7 @@
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button type="button" id="downloadTemplateBtn" class="btn btn-earth btn-sm">표준 CSV 양식 다운로드</button>
-              <button type="button" id="loadSampleCsvBtn" class="btn btn-primary btn-sm">샘플 CSV 즉시 체험</button>
+              <button type="button" id="loadSampleCsvBtn" class="btn btn-primary btn-sm">예시 데이터 체험</button>
               <button type="button" id="resetCustomBtn" class="btn btn-sm" disabled>공개자료 기본값으로 복원</button>
             </div>
             <label id="capCandidateWrap" style="display:none;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#8b7355;cursor:pointer;">
@@ -270,7 +267,8 @@
 
     <!-- ================= STEP 3-2: 3대 대안 비교 & 결과 분석 ================= -->
     <section id="simStep2" class="sim-step-panel">
-      <p id="costNote" class="info-box" style="margin:0 0 16px;font-size:13.4px;"></p>
+      <div id="simInsightBox" class="info-box" style="margin:0 0 12px;border-left:4px solid #556b2f;font-size:14px;"></div>
+      <p id="costNote" class="info-box" style="margin:0 0 16px;font-size:13px;"></p>
 
       <div class="grid-4" style="margin-bottom:20px;">
         <div class="kpi highlight">
@@ -320,26 +318,24 @@
 
       <div class="card">
         <h2>선택 대안의 가동률별 효과 범위 (보수 -10%p · 기준 · 낙관 +10%p)</h2>
-        <div class="grid-2" style="align-items:center;">
-          <div id="simChartBox" class="chart-box-sm"></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>구분</th>
-                  <th class="num">가동률</th>
-                  <th class="num" id="sensCapHeader">연간 운영일수</th>
-                  <th class="num">연간 방문(회)</th>
-                  <th class="num">신규 정착(명)</th>
-                  <th class="num">방문 관련 소비 추정</th>
-                </tr>
-              </thead>
-              <tbody id="sensitivityBody"></tbody>
-            </table>
-            <p style="font-size:12.4px;color:#5c634d;margin:8px 0 0;">
-              ※ 방문 횟수(회, 중복 포함)와 신규 정착 인원(명)은 합산하지 않습니다. 소비 추정액은 순증 소비·투자수익률이 아닙니다.
-            </p>
-          </div>
+        <div id="simChartBox" class="chart-box-sm" style="margin-bottom:16px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th class="num">가동률</th>
+                <th class="num" id="sensCapHeader">연간 운영일수</th>
+                <th class="num">연간 방문(회)</th>
+                <th class="num">신규 정착(명)</th>
+                <th class="num">방문 관련 소비 추정</th>
+              </tr>
+            </thead>
+            <tbody id="sensitivityBody"></tbody>
+          </table>
+          <p style="font-size:12.4px;color:#5c634d;margin:8px 0 0;">
+            ※ 방문 횟수(회, 중복 포함)와 신규 정착 인원(명)은 합산하지 않습니다. 소비 추정액은 순증 소비·투자수익률이 아닙니다.
+          </p>
         </div>
         <div class="sim-step-nav">
           <button type="button" class="btn sim-goto-btn" data-step="1">← 이전: 3-1. 조건 설정 · CSV</button>
@@ -397,15 +393,13 @@
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 89개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
       <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 한국고용정보원 소멸위험지수(2024.03), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
-      <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 단위·화면은 억·만 원 자동 표기를 지원합니다. 시뮬레이션 수치는 사전검토용 참고 추정치입니다.</p>
+      <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="data/local_bundle.js?v=v5"></script>
-  <script src="js/common.js?v=v5"></script>
-  <script src="js/charts.js?v=v5"></script>
-  <script src="js/uploader.js?v=v5"></script>
-  <script src="js/simulator.js?v=v5"></script>
+  <script src="js/vendor/chart.umd.min.js?v=v6"></script>
+  <script src="js/vendor/qrcode.min.js?v=v6"></script>
+  <script src="data/local_bundle.js?v=v6"></script>
+  <script src="js/core.js?v=v6"></script>
+  <script src="js/pages.js?v=v6"></script>
 </body>
 </html>

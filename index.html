@@ -5,10 +5,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Local Pivot | 1. 현황 진단 — 전국 89개 인구감소지역</title>
-  <link rel="stylesheet" href="css/style.css?v=v4" />
+  <link rel="stylesheet" href="css/style.css?v=v6" />
 </head>
 
-<body>
+<body data-page="index">
   <header class="gnb">
     <div class="wrap gnb-inner">
       <a class="brand" href="index.html">
@@ -55,7 +55,7 @@
       <div class="kpi highlight">
         <div class="kpi-label"><span>89개 지역 미거주주택 합계 (2025)</span> <span class="tag-cert tag-official">[공식]</span></div>
         <div class="kpi-val" id="kpiTotalUnocc">—</div>
-        <div class="kpi-sub">통계청 주택총조사 기준 (전체 2,290,901호)</div>
+        <div class="kpi-sub" id="kpiTotalHousingSub">통계청 주택총조사 기준</div>
       </div>
       <div class="kpi">
         <div class="kpi-label"><span>89개 지역 미거주율</span> <span class="tag-cert tag-official">[공식]</span></div>
@@ -160,6 +160,41 @@
       </div>
     </div>
 
+    <!-- 타 지역 직접 비교 (최대 3곳 나란히 비교) -->
+    <div id="peerCompareCard" class="card card-accent">
+      <h2>
+        <span>우리 시·군 vs 타 지역 직접 비교 (최대 3곳)</span>
+        <button type="button" id="autoPeerBtn" class="btn btn-sm">같은 도 유사 지역 자동 추천</button>
+      </h2>
+      <div class="toolbar">
+        <label class="field">
+          비교 지자체 1
+          <select id="peerSelect1"></select>
+        </label>
+        <label class="field">
+          비교 지자체 2
+          <select id="peerSelect2"></select>
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>지자체</th>
+              <th class="num">소멸위험지수</th>
+              <th class="num">미거주율 (미거주호)</th>
+              <th class="num">공식 체류배수</th>
+              <th class="num">평균 체류시간</th>
+              <th class="num">월간 카드소비</th>
+              <th>자동 진단 유형</th>
+            </tr>
+          </thead>
+          <tbody id="peerCompareBody"></tbody>
+        </table>
+      </div>
+      <div id="peerInsightBox" class="info-box" style="margin-top:12px;font-size:13.4px;"></div>
+    </div>
+
     <!-- 정책 공백의 명확한 의미 설명 + 3단 비교 카드 -->
     <div class="card card-earth">
       <h2>
@@ -212,13 +247,13 @@
       <p><strong>Local Pivot</strong> · 전국 89개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
       <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 한국고용정보원 소멸위험지수(2024.03), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회
         회의록</p>
-      <p>※ 외부 지도 API·CDN 없이 작동하며, 모든 금액은 만 원 단위입니다. 시뮬레이션 수치는 사전검토용 참고 추정치입니다.</p>
+      <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="data/local_bundle.js?v=v5"></script>
-  <script src="js/common.js?v=v5"></script>
-  <script src="js/map.js?v=v5"></script>
+  <script src="js/vendor/qrcode.min.js?v=v6"></script>
+  <script src="data/local_bundle.js?v=v6"></script>
+  <script src="js/core.js?v=v6"></script>
+  <script src="js/pages.js?v=v6"></script>
 </body>
 
 </html>

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * data/*.json + data/korea_sgg_master.geojson -> data/local_bundle.js
- * 브라우저에서 로컬 file:// 더블클릭 실행 시 fetch() CORS 차단 없이 즉시 구동되도록 지원
+ * - 모든 파일 존재 및 JSON.parse 유효성 검증 후 번들 생성
+ * - file:// 더블클릭 실행 시 fetch() CORS 차단 없이 100% 작동
  */
 import fs from 'fs';
 import path from 'path';
@@ -23,13 +24,15 @@ const FILES = [
 const parts = ['window.LOCAL_PIVOT_DATA = window.LOCAL_PIVOT_DATA || {};'];
 for (const rel of FILES) {
   const full = path.join(ROOT, rel);
-  if (!fs.existsSync(full)) continue;
+  if (!fs.existsSync(full)) {
+    throw new Error(`[Build Bundle Error] 필수 데이터 파일 누락: ${rel}`);
+  }
   const raw = fs.readFileSync(full, 'utf8').trim();
+  JSON.parse(raw); // Validate strict JSON before embedding
   parts.push(`window.LOCAL_PIVOT_DATA[${JSON.stringify(rel)}] = ${raw};`);
 }
 
 const outPath = path.join(ROOT, 'data', 'local_bundle.js');
 fs.writeFileSync(outPath, parts.join('\n'), 'utf8');
 const mb = (fs.statSync(outPath).size / (1024 * 1024)).toFixed(2);
-console.log(`[Local Pivot Bundle] Generated ${outPath} (${mb} MB)`);
-
+console.log(`[Local Pivot Bundle] Verified & generated ${outPath} (${mb} MiB)`);

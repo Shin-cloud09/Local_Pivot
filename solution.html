@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Local Pivot | 2. 거점·사례 — 시범 3지역 및 공공 사례</title>
-  <link rel="stylesheet" href="css/style.css?v=v4" />
+  <link rel="stylesheet" href="css/style.css?v=v6" />
 </head>
-<body>
+<body data-page="solution">
   <header class="gnb">
     <div class="wrap gnb-inner">
       <a class="brand" href="index.html">
@@ -141,14 +141,13 @@
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 89개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
       <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 한국고용정보원 소멸위험지수(2024.03), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
-      <p>※ 외부 지도 API·CDN 없이 작동하며, 모든 금액은 만 원 단위입니다. 시뮬레이션 수치는 사전검토용 참고 추정치입니다.</p>
+      <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="data/local_bundle.js?v=v5"></script>
-  <script src="js/common.js?v=v5"></script>
-  <script src="js/charts.js?v=v5"></script>
-  <script src="js/pilot.js?v=v5"></script>
+  <script src="js/vendor/chart.umd.min.js?v=v6"></script>
+  <script src="js/vendor/qrcode.min.js?v=v6"></script>
+  <script src="data/local_bundle.js?v=v6"></script>
+  <script src="js/core.js?v=v6"></script>
+  <script src="js/pages.js?v=v6"></script>
 </body>
 </html>

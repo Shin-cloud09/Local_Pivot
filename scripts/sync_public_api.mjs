@@ -16,12 +16,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
 
-const KOSIS_KEY = process.env.KOSIS_API_KEY || '';
 const DATA_GO_KEY = process.env.DATA_GO_KR_KEY || '';
 
 async function safeFetchJson(url, label) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 15000);
+  const timer = setTimeout(() => ctrl.abort(), 25000);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -157,25 +156,17 @@ async function main() {
     });
   }
 
-  if (KOSIS_KEY) {
-    results.push({
-      id: 'kosis_living_pop',
-      provider: '통계청 KOSIS 공유서비스 OpenAPI',
-      status: 'API 키 감지됨',
-      detail: '월별 생활인구 동기화 준비 완료'
-    });
-  }
-
-  const anySuccess = results.some(r => r.status === '연동 성공');
+  const allOk = results.length > 0 && results.every(r => r.status === '연동 성공');
+  const someOk = results.some(r => r.status === '연동 성공');
   const meta = {
     last_checked_kst: nowKst,
-    mode: anySuccess ? 'api_sync_enabled' : 'snapshot_verified',
-    note: '집계표-화면 수치 100% 일치를 위해 대시보드는 검증된 JSON 스냅샷을 기본 탑재하며, 무료 공공 API(TourAPI 4.0 · 건축HUB) 동기화 결과를 함께 투명하게 공개합니다.',
+    mode: allOk ? 'api_sync_enabled' : (someOk ? 'api_partial' : 'snapshot_verified'),
+    note: '집계표-화면 수치 100% 일치를 위해 대시보드는 검증된 공식 스냅샷을 기본 탑재하며, 보조 공공 API(TourAPI 4.0 · 건축HUB) 동기화 결과를 투명하게 공개합니다.',
     apis: results
   };
 
   fs.writeFileSync(path.join(DATA_DIR, 'api_sync_meta.json'), JSON.stringify(meta, null, 2), 'utf8');
-  if (anySuccess) {
+  if (someOk) {
     fs.writeFileSync(path.join(DATA_DIR, 'api_live_enrichment.json'), JSON.stringify(liveEnrichment, null, 2), 'utf8');
   }
   console.log('[Local Pivot API Sync] 완료:', meta.last_checked_kst, '| mode:', meta.mode);
