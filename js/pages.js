@@ -15,10 +15,17 @@
     selectEl.innerHTML = '';
     if (includeEmpty) selectEl.append(new Option('선택 안 함', ''));
     const pilotCodes = ['43800', '46770', '47730'];
+    const newCodes = ['26410', '41250', '48220'];
     const pilots = pilotCodes.map(c => regions[c]).filter(Boolean);
-    const others = Object.values(regions).filter(r => !pilotCodes.includes(r.adm_cd))
+    const newlyAdded = newCodes.map(c => regions[c]).filter(Boolean);
+    const others = Object.values(regions).filter(r => !pilotCodes.includes(r.adm_cd) && !newCodes.includes(r.adm_cd))
       .sort((a, b) => a.full_name.localeCompare(b.full_name, 'ko'));
-    for (const [label, items] of [['시범 거점 3개 지역', pilots], ['그 외 인구감소지역 (86곳)', others]]) {
+    for (const [label, items] of [
+      ['시범 거점 3개 지역', pilots],
+      ['2026.10 신규 지정 (3곳)', newlyAdded],
+      [`그 외 인구감소지역 (${others.length}곳)`, others]
+    ]) {
+      if (!items.length) continue;
       const grp = document.createElement('optgroup');
       grp.label = label;
       items.forEach(r => grp.append(new Option(r.full_name, r.adm_cd)));
@@ -65,8 +72,8 @@
       }
     };
 
-    const getColor = (val, metric) => {
-      if (val === null || val === undefined || !Number.isFinite(val)) return '#ebe7da';
+    const getColor = (val, metric, isTarget = true) => {
+      if (val === null || val === undefined || !Number.isFinite(val)) return isTarget ? '#d9d4c4' : '#ebe7da';
       const m = METRIC_META[metric];
       if (metric === 'extinction_index') {
         for (let i = 0; i < 4; i++) if (val < m.breaks[i]) return m.colors[i];
@@ -89,8 +96,9 @@
       const totalUnocc = list.reduce((s, r) => s + (r.unoccupied_housing || 0), 0);
       const weightedRate = totalHousing > 0 ? (totalUnocc / totalHousing) * 100 : 0;
       const simpleAvgRate = list.reduce((s, r) => s + (r.unoccupied_rate || 0), 0) / list.length;
-      const avgExt = list.reduce((s, r) => s + (r.extinction_index || 0), 0) / list.length;
-      const highRiskCount = list.filter(r => r.extinction_index < 0.2).length;
+      const extList = list.filter(r => Number.isFinite(r.extinction_index));
+      const avgExt = extList.length ? extList.reduce((s, r) => s + r.extinction_index, 0) / extList.length : null;
+      const highRiskCount = extList.filter(r => r.extinction_index < 0.2).length;
 
       el('kpiTotalUnocc').textContent = `${LP.fmt(totalUnocc)}호`;
       if (el('kpiTotalHousingSub')) el('kpiTotalHousingSub').textContent = `통계청 주택총조사 기준 (전체 ${LP.fmt(totalHousing)}호)`;
@@ -113,14 +121,15 @@
         const r = regions[cd];
         const lp = r.living_pop[state.monthKey] || r.living_pop.avg;
         const diag = LP.diagnoseRegion(r, regions);
+        const waveTag = r.designated_wave ? ' <span class="badge badge-earth">2026.10 신규</span>' : '';
         return `
           <tr class="${idx === 0 ? 'row-highlight' : ''}">
-            <td><strong>${LP.escapeHtml(r.full_name)}</strong> ${idx === 0 ? '<span class="badge badge-accent">우리 시·군</span>' : ''}</td>
-            <td class="num">${LP.fmtDec(r.extinction_index, 4)}</td>
+            <td><strong>${LP.escapeHtml(r.full_name)}</strong> ${idx === 0 ? '<span class="badge badge-accent">우리 시·군</span>' : ''}${waveTag}</td>
+            <td class="num">${Number.isFinite(r.extinction_index) ? LP.fmtDec(r.extinction_index, 4) : '집계 예정'}</td>
             <td class="num">${LP.fmtDec(r.unoccupied_rate, 2)}% <small style="color:#5c634d;">(${LP.fmt(r.unoccupied_housing)}호)</small></td>
-            <td class="num">${LP.fmtDec(lp.stay_ratio, 2)}배</td>
-            <td class="num">${LP.fmtDec(lp.avg_stay_hours, 2)}시간</td>
-            <td class="num">${LP.fmtWonAsMan(lp.spend_per_person, 2)}</td>
+            <td class="num">${Number.isFinite(lp?.stay_ratio) ? LP.fmtDec(lp.stay_ratio, 2) + '배' : '집계 예정'}</td>
+            <td class="num">${Number.isFinite(lp?.avg_stay_hours) ? LP.fmtDec(lp.avg_stay_hours, 2) + '시간' : '집계 예정'}</td>
+            <td class="num">${Number.isFinite(lp?.spend_per_person) ? LP.fmtWonAsMan(lp.spend_per_person, 2) : '집계 예정'}</td>
             <td><span class="badge">${LP.escapeHtml(diag.typeLabel)}</span></td>
           </tr>
         `;
@@ -130,13 +139,20 @@
         const base = regions[codes[0]];
         const baseLp = base.living_pop[state.monthKey] || base.living_pop.avg;
         const peers = codes.slice(1).map(c => regions[c]);
-        const avgPeerStay = peers.reduce((s, r) => s + (r.living_pop[state.monthKey] || r.living_pop.avg).stay_ratio, 0) / peers.length;
         const avgPeerUnocc = peers.reduce((s, r) => s + r.unoccupied_rate, 0) / peers.length;
-        const stayDiff = baseLp.stay_ratio - avgPeerStay;
         const unoccDiff = base.unoccupied_rate - avgPeerUnocc;
-        insight.innerHTML =
-          `<strong>비교 해석:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>은(는) 선택한 비교 지역 평균 대비 공식 체류배수가 ` +
-          `<strong>${stayDiff >= 0 ? '+' : ''}${LP.fmtDec(stayDiff, 2)}배</strong>, 미거주율은 <strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong> 수준입니다.`;
+        const peersWithStay = peers.filter(r => Number.isFinite((r.living_pop[state.monthKey] || r.living_pop.avg)?.stay_ratio));
+        if (Number.isFinite(baseLp?.stay_ratio) && peersWithStay.length) {
+          const avgPeerStay = peersWithStay.reduce((s, r) => s + (r.living_pop[state.monthKey] || r.living_pop.avg).stay_ratio, 0) / peersWithStay.length;
+          const stayDiff = baseLp.stay_ratio - avgPeerStay;
+          insight.innerHTML =
+            `<strong>비교 해석:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>은(는) 선택한 비교 지역 평균 대비 공식 체류배수가 ` +
+            `<strong>${stayDiff >= 0 ? '+' : ''}${LP.fmtDec(stayDiff, 2)}배</strong>, 미거주율은 <strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong> 수준입니다.`;
+        } else {
+          insight.innerHTML =
+            `<strong>비교 해석:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>의 미거주율은 비교 지역 평균 대비 ` +
+            `<strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong> 수준입니다. (2026.10 신규 지정 지역의 생활인구 세부 수치는 차기 공표 반영 예정)`;
+        }
       } else if (insight) {
         insight.textContent = '비교할 지자체를 1~2곳 선택하면 우리 시·군과의 핵심 지표 차이를 한눈에 비교할 수 있습니다.';
       }
@@ -148,7 +164,8 @@
       if (!leg) return;
       leg.innerHTML = `<div style="font-weight:800;margin-bottom:4px;color:#252c1b;">${m.label}</div>` +
         m.colors.map((c, i) => `<div class="legend-row"><span class="legend-swatch" style="background:${c}"></span><span>${m.labels[i]}</span></div>`).join('') +
-        `<div class="legend-row" style="margin-top:3px;color:#787f68;"><span class="legend-swatch" style="background:#ebe7da"></span><span>비인구감소지역 (141곳)</span></div>`;
+        (currentMetric !== 'unoccupied_rate' ? `<div class="legend-row" style="margin-top:3px;color:#5c634d;"><span class="legend-swatch" style="background:#d9d4c4"></span><span>2026.10 신규 (집계 예정)</span></div>` : '') +
+        `<div class="legend-row" style="margin-top:3px;color:#787f68;"><span class="legend-swatch" style="background:#ebe7da"></span><span>비인구감소지역 (138곳)</span></div>`;
     }
 
     function updateSvgColors() {
@@ -165,7 +182,7 @@
         }
         const r = regions[cd];
         const val = r ? getMetricValue({ ...r, is_target_89: true }, state.monthKey, currentMetric) : null;
-        pEl.setAttribute('fill', getColor(val, currentMetric));
+        pEl.setAttribute('fill', getColor(val, currentMetric, true));
         pEl.setAttribute('stroke', isSelected ? '#1a2012' : '#faf8f2');
         pEl.setAttribute('stroke-width', isSelected ? '2.2' : '0.7');
         if (isSelected) selectedEl = pEl;
@@ -186,16 +203,24 @@
 
       const lp = r.living_pop[state.monthKey] || r.living_pop.avg;
       const diag = LP.diagnoseRegion(r, regions);
+      const totalCount = Object.keys(regions).length;
 
-      el('selRegionName').textContent = r.full_name;
+      el('selRegionName').textContent = r.full_name + (r.designated_wave ? ' (2026.10 신규)' : '');
       el('selExtClass').textContent = r.extinction_class;
-      el('selExtVal').textContent = LP.fmtDec(r.extinction_index, 4);
+      el('selExtVal').textContent = Number.isFinite(r.extinction_index) ? LP.fmtDec(r.extinction_index, 4) : '집계 예정';
       el('selUnocc').textContent = `${LP.fmt(r.unoccupied_housing)}호 (${LP.fmtDec(r.unoccupied_rate, 2)}%)`;
-      el('selTotalHousing').textContent = `전체 주택 ${LP.fmt(r.total_housing)}호 중 (89개 중 ${diag.ranks.unoccRateRank}위)`;
-      el('selStayPop').textContent = `${LP.fmt(lp.stay_pop)}명`;
-      el('selStayRatio').textContent = `공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배 · 등록인구 ${LP.fmt(lp.resident_pop)}명 (${LP.periodLabel(state.monthKey)})`;
-      el('selSpend').textContent = LP.fmtWonAsMan(lp.spend_per_person, 2);
-      el('selStayHours').textContent = `월간 1인당 카드소비 · 평균 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간`;
+      el('selTotalHousing').textContent = `전체 주택 ${LP.fmt(r.total_housing)}호 중 (${totalCount}개 중 ${diag.ranks.unoccRateRank}위)`;
+      if (Number.isFinite(lp?.stay_pop)) {
+        el('selStayPop').textContent = `${LP.fmt(lp.stay_pop)}명`;
+        el('selStayRatio').textContent = `공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배 · 등록인구 ${LP.fmt(lp.resident_pop)}명 (${LP.periodLabel(state.monthKey)})`;
+      } else {
+        el('selStayPop').textContent = '집계 예정 (신규)';
+        el('selStayRatio').textContent = `등록인구 ${LP.fmt(lp?.resident_pop)}명 (${LP.periodLabel(state.monthKey)}) · 2026.10 신규지정`;
+      }
+      el('selSpend').textContent = Number.isFinite(lp?.spend_per_person) ? LP.fmtWonAsMan(lp.spend_per_person, 2) : '집계 예정';
+      el('selStayHours').textContent = Number.isFinite(lp?.avg_stay_hours)
+        ? `월간 1인당 카드소비 · 평균 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간`
+        : '2026.10 신규지정 · 차기 생활인구 공표 반영 예정';
 
       const isPilot = ['43800', '46770', '47730'].includes(r.adm_cd);
       el('pilotBadgeNote').innerHTML =
@@ -257,7 +282,8 @@
             const tip = el('mapTooltip'), rect = el('mapStage').getBoundingClientRect();
             const r = regions[p.adm_cd];
             const val = r ? getMetricValue({ ...r, is_target_89: true }, state.monthKey, currentMetric) : null;
-            tip.innerHTML = `<strong>${LP.escapeHtml(p.full_name)}</strong><br>${METRIC_META[currentMetric].label}: ${METRIC_META[currentMetric].fmtVal(val)}`;
+            const valText = Number.isFinite(val) ? METRIC_META[currentMetric].fmtVal(val) : '집계 예정 (2026.10 신규)';
+            tip.innerHTML = `<strong>${LP.escapeHtml(p.full_name || r?.full_name || '')}</strong>${r?.designated_wave ? ' <span style="color:#f0c975;">[신규]</span>' : ''}<br>${METRIC_META[currentMetric].label}: ${valText}`;
             tip.style.display = 'block';
             const tipW = tip.offsetWidth || 220;
             tip.style.left = `${Math.max(8, Math.min(rect.width - tipW - 8, e.clientX - rect.left + 14))}px`;
@@ -291,9 +317,28 @@
         vb.x += (vb.w - newW) / 2; vb.y += (vb.h - newH) / 2; vb.w = newW; vb.h = newH;
         applyViewBox();
       };
+      let resetStatusTimer = null;
+      const resetMapView = () => {
+        vb = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+        applyViewBox();
+        currentMetric = 'unoccupied_rate';
+        if (el('metricSelect')) el('metricSelect').value = 'unoccupied_rate';
+        state = LP.setState({ monthKey: 'avg' });
+        document.querySelectorAll('.month-btn').forEach(b => b.classList.toggle('active', b.dataset.month === 'avg'));
+        if (el('mapTooltip')) el('mapTooltip').style.display = 'none';
+        renderRegionDetail(state.regionCode);
+        const stEl = el('mapStatus');
+        if (stEl) {
+          stEl.style.color = '#556b2f';
+          stEl.textContent = '전국 전체 보기로 초기화했습니다. (지표: 미거주주택 비율 · 5~6월 평균)';
+          clearTimeout(resetStatusTimer);
+          resetStatusTimer = setTimeout(() => { stEl.textContent = ''; stEl.style.color = '#8f261c'; }, 2600);
+        }
+      };
       el('zoomInBtn').addEventListener('click', () => zoom(0.75));
       el('zoomOutBtn').addEventListener('click', () => zoom(1.33));
-      el('resetMapViewBtn').addEventListener('click', () => { vb = { x: 0, y: 0, w: BASE_W, h: BASE_H }; applyViewBox(); });
+      el('resetMapViewBtn').addEventListener('click', resetMapView);
+      if (el('mapHomeBtn')) el('mapHomeBtn').addEventListener('click', resetMapView);
 
       svg.addEventListener('mousedown', e => { isDragging = true; didDrag = false; dragStart = { x: e.clientX, y: e.clientY, vbx: vb.x, vby: vb.y }; });
       window.addEventListener('mousemove', e => {
@@ -374,6 +419,10 @@
       });
       document.querySelectorAll('.pilot-jump-btn').forEach(btn => btn.addEventListener('click', () => renderRegionDetail(btn.dataset.code)));
       window.addEventListener('lp:unit-change', () => renderRegionDetail(state.regionCode));
+      window.addEventListener('lp:region-change', (e) => {
+        const nextCd = e.detail?.regionCode;
+        if (nextCd && regions[nextCd]) renderRegionDetail(nextCd);
+      });
 
       renderNationalKPIs();
       buildNativeSvgMap(geoData);
@@ -769,8 +818,11 @@
 
       const diag = LP.diagnoseRegion(region, regions);
       const lp = region.living_pop[monthKey] || region.living_pop.avg;
+      const spendPart = Number.isFinite(lp?.spend_per_person)
+        ? `월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}`
+        : '2026.10 신규지정 (생활인구 집계 예정)';
       el('simDiagBanner').innerHTML =
-        `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · 월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)})<br>` +
+        `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · ${spendPart})<br>` +
         `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} 전국 공통 가정 모델 기준입니다. 지역 실측은 아래 CSV 업로드나 고급 설정에서 조정하세요.</span>`;
       ['A', 'B', 'C'].forEach(k => { if (el(`altRecBadge${k}`)) el(`altRecBadge${k}`).style.display = k === diag.recommendedKey ? 'inline-block' : 'none'; });
 
@@ -801,7 +853,10 @@
 
       if (el('stickySummaryText')) {
         const bTxt = costMode === 'budget' ? `예산 ${LP.fmtMoney(budgetMan)}` : `규모 ${LP.fmt(units)}호`;
-        el('stickySummaryText').innerHTML = `<strong>${LP.escapeHtml(region.full_name)}</strong> · ${bTxt} · <strong>${LP.escapeHtml(activeScn.short)}</strong> (${LP.fmt(units)}호 · 가동률 ${occRate}%) · 5년 재정부담 <strong style="color:#556b2f;">${LP.fmtMoney(fiveYearTotalMan)}</strong>`;
+        el('stickySummaryText').innerHTML =
+          `<button type="button" id="stickyRegionBtn" class="sticky-region-btn" title="클릭하여 시뮬레이션 대상 지자체 변경">지역: ${LP.escapeHtml(region.full_name)} ▾</button>` +
+          `<span>${bTxt} · <strong>${LP.escapeHtml(activeScn.short)}</strong> (${LP.fmt(units)}호 · 가동률 ${occRate}%) · 5년 재정부담 <strong style="color:#556b2f;">${LP.fmtMoney(fiveYearTotalMan)}</strong></span>`;
+        if (el('stickyRegionBtn')) el('stickyRegionBtn').addEventListener('click', () => LP.openRegionPicker());
       }
 
       // Prevent units:0 trap in budget mode (preserve previous positive units for units mode)
@@ -993,6 +1048,15 @@
         setSimStep(b.dataset.step); window.scrollTo({ top: 140, behavior: 'smooth' });
       }));
       window.addEventListener('lp:unit-change', () => { syncCustomBanner(); runSimulation(); });
+      window.addEventListener('lp:region-change', (e) => {
+        const nextCd = e.detail?.regionCode;
+        if (nextCd && regions[nextCd]) {
+          el('simRegionSelect').value = nextCd;
+          state = LP.setState({ regionCode: nextCd });
+          syncCustomBanner();
+          runSimulation();
+        }
+      });
 
       syncCustomBanner();
       selectActiveScenario(state.scenarioKey || 'A');
@@ -1075,9 +1139,15 @@
         `<span class="badge ${feas.cls}">사전검토: ${LP.escapeHtml(feas.label)}</span>`;
       if (el('sec02Title')) el('sec02Title').innerHTML = `02. 사업 개요 및 5년 재정부담 검토 (${unitModeText}) ${LP.certBadge('calc')}`;
 
+      const extDesc = Number.isFinite(region.extinction_index)
+        ? `${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03)`
+        : `${region.extinction_class}(2026.10 신규지정 · 세부지수 집계 예정)`;
+      const stayDesc = Number.isFinite(lp?.stay_pop)
+        ? `${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 평균 체류시간 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간, 월간 1인당 카드소비액은 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}입니다.`
+        : `${period} 기준 주민등록인구는 ${LP.fmt(lp?.resident_pop)}명이며, 2026.10 신규지정 지역으로 생활인구·체류소비 세부 수치는 차기 공표 반영 예정입니다.`;
       el('sec01Text').textContent =
-        `[공식] ${region.full_name}의 소멸위험지수는 ${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03), 통계청 미거주주택은 ${LP.fmt(region.unoccupied_housing)}호(${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025)입니다. ${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 평균 체류시간 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간, 월간 1인당 카드소비액은 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}입니다.` +
-        (sim.diagnosis ? ` 89개 상대 진단 유형은 '${sim.diagnosis.typeLabel}'입니다.` : '');
+        `[공식] ${region.full_name}의 소멸위험지수는 ${extDesc}, 통계청 미거주주택은 ${LP.fmt(region.unoccupied_housing)}호(${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025)입니다. ${stayDesc}` +
+        (sim.diagnosis ? ` 92개 상대 진단 유형은 '${sim.diagnosis.typeLabel}'입니다.` : '');
 
       el('sec02Text').textContent =
         `[산출·가정] 검토 대안은 '${sim.scenarioName}'이며 ${sim.costMode === 'budget' ? `동일 예산(${LP.fmtMoney(sim.budgetMan)}) 기준` : '전환 호수 기준'} ${LP.fmt(sim.units)}호 전환을 가정했습니다. 초기 전환비 ${LP.fmtMoney(sim.initTotalMan)}(호당 ${LP.fmtMoney(sim.initCostMan)}) + 연간 운영비 ${LP.fmtMoney(sim.opTotalMan)} → 5년 단순 누적 재정부담 ${LP.fmtMoney(sim.fiveYearTotalMan)}(물가·할인율 미반영).`;
@@ -1117,14 +1187,14 @@
       <p class="meta">대상지: ${LP.escapeHtml(sim.regionName)} | 대안: ${LP.escapeHtml(sim.scenarioName)} | 사전검토: <strong>${LP.escapeHtml(feas.label)}</strong> | 작성: ${nowStr}</p>
       <p class="meta">데이터 기준: ${dataSourceLine}</p>
       <h2>1. 대상지 현황 [공식]</h2><ul>
-        <li>소멸위험지수: ${LP.fmtDec(region.extinction_index, 4)} (${LP.escapeHtml(region.extinction_class)}, 2024.03)</li>
+        <li>소멸위험지수: ${Number.isFinite(region.extinction_index) ? LP.fmtDec(region.extinction_index, 4) : '집계 예정'} (${LP.escapeHtml(region.extinction_class)}, 2024.03)</li>
         <li>미거주주택: ${LP.fmt(region.unoccupied_housing)}호 (${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025) — 현장 빈집 실태조사 물량과 별도 구분</li>
-        <li>체류인구·소비: ${LP.periodLabel(sim.monthKey)} ${LP.fmt(lp.stay_pop)}명(체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배 · 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간), 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}</li></ul>
+        <li>체류인구·소비: ${Number.isFinite(lp?.stay_pop) ? `${LP.periodLabel(sim.monthKey)} ${LP.fmt(lp.stay_pop)}명(체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배 · 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간), 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}` : `${LP.periodLabel(sim.monthKey)} 주민등록인구 ${LP.fmt(lp?.resident_pop)}명 (2026.10 신규지정 · 생활인구 세부 수치 차기 공표 반영 예정)`}</li></ul>
       <h2>2. 사업 개요 및 5년 재정부담 [산출·가정]</h2><ul>
         <li>전환 규모: ${LP.fmt(sim.units)}호 (${sim.costMode === 'budget' ? `동일 예산 ${LP.fmtMoney(sim.budgetMan)} 기준 · 잔액 ${LP.fmtMoney(sim.budgetRemainderMan)}` : '호수 직접 입력'})</li>
         <li>재정 추정: 초기 ${LP.fmtMoney(sim.initTotalMan)}(호당 ${LP.fmtMoney(sim.initCostMan)}) + 연운영 ${LP.fmtMoney(sim.opTotalMan)} → <strong>5년 누적 재정부담 ${LP.fmtMoney(sim.fiveYearTotalMan)}</strong> (물가·할인율 미반영)</li></ul>
-      <h2>3. 가동률별 효과 범위 [가정·산출]</h2>
-      <table class="data"><thead><tr><th>구분</th><th>가동률</th><th>${LP.escapeHtml(scn.capacityLabel)}</th><th>연간 방문(회)</th><th>신규 정착(명)</th><th>방문 관련 소비 추정</th></tr></thead><tbody>${tableRows}</tbody></table>
+      <h2>3. 가동률별 생활인구 확대 범위 [가정·산출]</h2>
+      <table class="data"><thead><tr><th>구분</th><th>가동률</th><th>${LP.escapeHtml(scn.capacityLabel)}</th><th>체류인구 증가 (명/월 · 연 회)</th><th>신규 정착(명)</th><th>체류 관련 소비 추정</th></tr></thead><tbody>${tableRows}</tbody></table>
       <div class="svg-wrap">${getChartSvg()}</div>
       <h2>4. 적용 가정 및 해석 한계</h2><ul>
         <li>[가정] 호당 월 방문 ${scn.monthlyVisitorsPerUnit}회, 정착 ${scn.residentGainPerUnit}명, 1회 소비 ${LP.fmtMoney(sim.perVisitSpendMan, 1)}, 승수 ${scn.spendMultiplier}배.</li>
@@ -1139,6 +1209,7 @@
       LP.renderNavStatus(regions);
       renderBriefing();
       window.addEventListener('lp:unit-change', () => { LP.renderNavStatus(regions); renderBriefing(); });
+      window.addEventListener('lp:region-change', () => { LP.renderNavStatus(regions); renderBriefing(); });
 
       el('copyHwpBtn').addEventListener('click', async () => {
         const scn = sim.scenarioParams, feas = sim.feasibility?.status?.label || '추가 실사 필요';
@@ -1192,8 +1263,9 @@
     let regions = {}, pilot = {}, cases = {}, geojson = {}, apiMeta = null, apiLive = null;
     function renderAuditTables() {
       const regKeys = Object.keys(regions), regList = Object.values(regions);
-      const regMissing = regList.filter(r => r.extinction_index == null || r.unoccupied_housing == null || !r.living_pop?.avg).length;
-      const regAnom = regList.filter(r => r.extinction_index <= 0 || r.total_housing <= 0 || r.unoccupied_housing < 0 || r.unoccupied_housing > r.total_housing || (r.living_pop?.avg?.stay_pop ?? -1) < 0).length;
+      const newWaveCount = regList.filter(r => r.designated_wave).length;
+      const regMissing = regList.filter(r => !r.designated_wave && (r.extinction_index == null || r.unoccupied_housing == null || !r.living_pop?.avg)).length;
+      const regAnom = regList.filter(r => (r.extinction_index != null && r.extinction_index <= 0) || r.total_housing <= 0 || r.unoccupied_housing < 0 || r.unoccupied_housing > r.total_housing || (r.living_pop?.avg?.stay_pop != null && r.living_pop.avg.stay_pop < 0)).length;
       const geoTargets = (geojson.features || []).filter(ft => ft.properties?.is_target_89);
       const geoCodes = new Set(geoTargets.map(ft => ft.properties.adm_cd));
       const unmatched = regKeys.filter(cd => !geoCodes.has(cd));
@@ -1206,8 +1278,8 @@
       const apiStatusLabel = allApiOk ? '공공 API 전수 통과' : (someApiOk ? '부분 연동 (스냅샷 유지)' : '스냅샷 기준 (API 키 대기)');
 
       const checks = [
-        { item: '89개 인구감소지역 마스터 (regions_89_master.json)', method: '구조·결측·음수·빈집역전 전수 검사', actual: `${regKeys.length}개 지역 · 결측 ${regMissing}건 · 이상치 ${regAnom}건`, pass: regKeys.length === 89 && regMissing === 0 && regAnom === 0, status: '구조·범위 검산 통과' },
-        { item: '행정구역 지도 결합 (korea_sgg_master.geojson)', method: '89개 행정코드 1:1 매칭 검사', actual: `전체 ${(geojson.features || []).length}개 피처 · 대상 ${geoTargets.length}개 · 미매칭 ${unmatched.length}건`, pass: geoTargets.length === 89 && unmatched.length === 0, status: '지도 결합 검산 통과' },
+        { item: '92개 인구감소지역 마스터 (2026.10 신규 3곳 포함)', method: '구조·결측·음수·빈집역전 전수 검사', actual: `${regKeys.length}개 지역 (신규 ${newWaveCount}곳) · 결측 ${regMissing}건 · 이상치 ${regAnom}건`, pass: regKeys.length === 92 && regMissing === 0 && regAnom === 0, status: '구조·범위 검산 통과' },
+        { item: '행정구역 지도 결합 (korea_sgg_master.geojson)', method: '92개 행정코드 1:1 매칭 검사', actual: `전체 ${(geojson.features || []).length}개 피처 · 대상 ${geoTargets.length}개 · 미매칭 ${unmatched.length}건`, pass: geoTargets.length === 92 && unmatched.length === 0, status: '지도 결합 검산 통과' },
         { item: '시범 3거점 12개월 시계열 (pilot_3regions_monthly.json)', method: '3×12행 수·결측·음수 검사', actual: `${pilotCodes.length}개 지역 · 총 ${pilotRows}행 · 결측/음수 ${pilotBad}건`, pass: pilotCodes.length === 3 && pilotRows === 36 && pilotBad === 0, status: '구조·범위 검산 통과' },
         { item: '공공 사례 검증집 (public_cases.json)', method: '수록 건수 검사', actual: `공공 사례 ${cases.public_benchmarks.length}건 · 제외 데이터 ${cases.excluded_datasets.length}건`, pass: cases.public_benchmarks.length === 8 && cases.excluded_datasets.length === 4, status: '수록 구조 통과' },
         { item: '보조 공공 Open API 동기화 (TourAPI 4.0 · 건축HUB)', method: 'scripts/sync_public_api.mjs 정적 스냅샷 보조 점검', actual: apiMeta ? `최근 점검 ${apiMeta.last_checked_kst} · ${apis.map(a => `${a.provider}: ${a.status}`).join(' / ')}` : '공식 스냅샷 단독 운용', pass: allApiOk, status: apiStatusLabel }

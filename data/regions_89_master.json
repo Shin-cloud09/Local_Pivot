@@ -21,7 +21,7 @@
         "resident_pop": 101216,
         "stay_pop": 369023,
         "stay_ratio": 3.5,
-        "avg_stay_hours": 10.0,
+        "avg_stay_hours": 10,
         "spend_per_person": 189000
       },
       "avg": {
@@ -54,7 +54,7 @@
       "202606": {
         "resident_pop": 83354,
         "stay_pop": 604159,
-        "stay_ratio": 7.0,
+        "stay_ratio": 7,
         "avg_stay_hours": 9.1,
         "spend_per_person": 112000
       },
@@ -88,7 +88,7 @@
       "202606": {
         "resident_pop": 100570,
         "stay_pop": 310726,
-        "stay_ratio": 3.0,
+        "stay_ratio": 3,
         "avg_stay_hours": 10.7,
         "spend_per_person": 83000
       },
@@ -98,6 +98,41 @@
         "stay_ratio": 3.35,
         "avg_stay_hours": 10.55,
         "spend_per_person": 81500
+      }
+    }
+  },
+  "26410": {
+    "adm_cd": "26410",
+    "sido_name": "부산광역시",
+    "sigungu_name": "금정구",
+    "full_name": "부산광역시 금정구",
+    "designated_wave": "2026.10 신규",
+    "extinction_index": null,
+    "extinction_class": "소멸위험진입지역",
+    "total_housing": 105347,
+    "unoccupied_housing": 9903,
+    "unoccupied_rate": 9.4,
+    "living_pop": {
+      "202605": {
+        "resident_pop": 205968,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "202606": {
+        "resident_pop": 205672,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "avg": {
+        "resident_pop": 205820,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
       }
     }
   },
@@ -156,7 +191,7 @@
       "202606": {
         "resident_pop": 141344,
         "stay_pop": 437078,
-        "stay_ratio": 3.0,
+        "stay_ratio": 3,
         "avg_stay_hours": 10.4,
         "spend_per_person": 154000
       },
@@ -218,7 +253,7 @@
         "resident_pop": 69689,
         "stay_pop": 726045,
         "stay_ratio": 10.2,
-        "avg_stay_hours": 11.0,
+        "avg_stay_hours": 11,
         "spend_per_person": 88000
       },
       "202606": {
@@ -271,6 +306,41 @@
       }
     }
   },
+  "41250": {
+    "adm_cd": "41250",
+    "sido_name": "경기도",
+    "sigungu_name": "동두천시",
+    "full_name": "경기도 동두천시",
+    "designated_wave": "2026.10 신규",
+    "extinction_index": 0.3447,
+    "extinction_class": "소멸위험진입지역",
+    "total_housing": 40994,
+    "unoccupied_housing": 5501,
+    "unoccupied_rate": 13.42,
+    "living_pop": {
+      "202605": {
+        "resident_pop": 86243,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "202606": {
+        "resident_pop": 86265,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "avg": {
+        "resident_pop": 86254,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      }
+    }
+  },
   "41800": {
     "adm_cd": "41800",
     "sido_name": "경기도",
@@ -293,7 +363,7 @@
         "resident_pop": 42977,
         "stay_pop": 202044,
         "stay_ratio": 4.5,
-        "avg_stay_hours": 13.0,
+        "avg_stay_hours": 13,
         "spend_per_person": 109000
       },
       "avg": {
@@ -455,7 +525,7 @@
       "202605": {
         "resident_pop": 43031,
         "stay_pop": 178553,
-        "stay_ratio": 4.0,
+        "stay_ratio": 4,
         "avg_stay_hours": 12.4,
         "spend_per_person": 125000
       },
@@ -558,7 +628,7 @@
         "resident_pop": 99841,
         "stay_pop": 701076,
         "stay_ratio": 6.8,
-        "avg_stay_hours": 11.0,
+        "avg_stay_hours": 11,
         "spend_per_person": 109000
       },
       "202606": {
@@ -633,7 +703,7 @@
         "resident_pop": 105977,
         "stay_pop": 366040,
         "stay_ratio": 3.2,
-        "avg_stay_hours": 13.0,
+        "avg_stay_hours": 13,
         "spend_per_person": 159000
       },
       "avg": {
@@ -836,7 +906,7 @@
       "202606": {
         "resident_pop": 59039,
         "stay_pop": 493283,
-        "stay_ratio": 8.0,
+        "stay_ratio": 8,
         "avg_stay_hours": 12.5,
         "spend_per_person": 124000
       },
@@ -932,7 +1002,7 @@
         "resident_pop": 23995,
         "stay_pop": 204537,
         "stay_ratio": 8.4,
-        "avg_stay_hours": 11.0,
+        "avg_stay_hours": 11,
         "spend_per_person": 84000
       },
       "202606": {
@@ -972,7 +1042,7 @@
       "202606": {
         "resident_pop": 58976,
         "stay_pop": 181527,
-        "stay_ratio": 3.0,
+        "stay_ratio": 3,
         "avg_stay_hours": 13.1,
         "spend_per_person": 106000
       },
@@ -980,7 +1050,7 @@
         "resident_pop": 59012,
         "stay_pop": 219687,
         "stay_ratio": 3.6,
-        "avg_stay_hours": 13.0,
+        "avg_stay_hours": 13,
         "spend_per_person": 104500
       }
     }
@@ -1067,7 +1137,7 @@
       "202605": {
         "resident_pop": 34006,
         "stay_pop": 142132,
-        "stay_ratio": 4.0,
+        "stay_ratio": 4,
         "avg_stay_hours": 12.4,
         "spend_per_person": 133000
       },
@@ -1101,8 +1171,8 @@
       "202605": {
         "resident_pop": 31746,
         "stay_pop": 162113,
-        "stay_ratio": 5.0,
-        "avg_stay_hours": 12.0,
+        "stay_ratio": 5,
+        "avg_stay_hours": 12,
         "spend_per_person": 129000
       },
       "202606": {
@@ -1135,7 +1205,7 @@
       "202605": {
         "resident_pop": 62086,
         "stay_pop": 266157,
-        "stay_ratio": 4.0,
+        "stay_ratio": 4,
         "avg_stay_hours": 12.2,
         "spend_per_person": 141000
       },
@@ -1211,7 +1281,7 @@
         "resident_pop": 29601,
         "stay_pop": 125902,
         "stay_ratio": 4.1,
-        "avg_stay_hours": 11.0,
+        "avg_stay_hours": 11,
         "spend_per_person": 141000
       },
       "avg": {
@@ -1381,7 +1451,7 @@
         "resident_pop": 42319,
         "stay_pop": 146042,
         "stay_ratio": 3.3,
-        "avg_stay_hours": 13.0,
+        "avg_stay_hours": 13,
         "spend_per_person": 96000
       },
       "avg": {
@@ -1422,7 +1492,7 @@
         "resident_pop": 152055,
         "stay_pop": 428986,
         "stay_ratio": 2.8,
-        "avg_stay_hours": 13.0,
+        "avg_stay_hours": 13,
         "spend_per_person": 179000
       }
     }
@@ -1550,7 +1620,7 @@
       "202606": {
         "resident_pop": 64774,
         "stay_pop": 268063,
-        "stay_ratio": 4.0,
+        "stay_ratio": 4,
         "avg_stay_hours": 11.9,
         "spend_per_person": 129000
       },
@@ -1578,13 +1648,13 @@
         "resident_pop": 47893,
         "stay_pop": 186604,
         "stay_ratio": 3.8,
-        "avg_stay_hours": 12.0,
+        "avg_stay_hours": 12,
         "spend_per_person": 111000
       },
       "202606": {
         "resident_pop": 47952,
         "stay_pop": 146566,
-        "stay_ratio": 3.0,
+        "stay_ratio": 3,
         "avg_stay_hours": 12.1,
         "spend_per_person": 116000
       },
@@ -1611,7 +1681,7 @@
       "202605": {
         "resident_pop": 23280,
         "stay_pop": 120968,
-        "stay_ratio": 5.0,
+        "stay_ratio": 5,
         "avg_stay_hours": 12.7,
         "spend_per_person": 105000
       },
@@ -1645,7 +1715,7 @@
       "202605": {
         "resident_pop": 15969,
         "stay_pop": 66454,
-        "stay_ratio": 4.0,
+        "stay_ratio": 4,
         "avg_stay_hours": 11.9,
         "spend_per_person": 80000
       },
@@ -1679,7 +1749,7 @@
       "202605": {
         "resident_pop": 32525,
         "stay_pop": 301614,
-        "stay_ratio": 9.0,
+        "stay_ratio": 9,
         "avg_stay_hours": 11.4,
         "spend_per_person": 126000
       },
@@ -1884,7 +1954,7 @@
         "resident_pop": 8756,
         "stay_pop": 56928,
         "stay_ratio": 6.4,
-        "avg_stay_hours": 17.0,
+        "avg_stay_hours": 17,
         "spend_per_person": 159000
       },
       "202606": {
@@ -1900,6 +1970,41 @@
         "stay_ratio": 5.45,
         "avg_stay_hours": 17.05,
         "spend_per_person": 156000
+      }
+    }
+  },
+  "48220": {
+    "adm_cd": "48220",
+    "sido_name": "경상남도",
+    "sigungu_name": "통영시",
+    "full_name": "경상남도 통영시",
+    "designated_wave": "2026.10 신규",
+    "extinction_index": 0.298,
+    "extinction_class": "소멸위험진입지역",
+    "total_housing": 53470,
+    "unoccupied_housing": 7678,
+    "unoccupied_rate": 14.36,
+    "living_pop": {
+      "202605": {
+        "resident_pop": 115890,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "202606": {
+        "resident_pop": 115867,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
+      },
+      "avg": {
+        "resident_pop": 115879,
+        "stay_pop": null,
+        "stay_ratio": null,
+        "avg_stay_hours": null,
+        "spend_per_person": null
       }
     }
   },
@@ -2156,7 +2261,7 @@
         "resident_pop": 32672,
         "stay_pop": 255579,
         "stay_ratio": 7.5,
-        "avg_stay_hours": 11.0,
+        "avg_stay_hours": 11,
         "spend_per_person": 112000
       },
       "202606": {
@@ -2373,7 +2478,7 @@
       "avg": {
         "resident_pop": 65869,
         "stay_pop": 545462,
-        "stay_ratio": 8.0,
+        "stay_ratio": 8,
         "avg_stay_hours": 13.1,
         "spend_per_person": 134000
       }
@@ -2428,7 +2533,7 @@
         "resident_pop": 35757,
         "stay_pop": 333611,
         "stay_ratio": 9.2,
-        "avg_stay_hours": 12.0,
+        "avg_stay_hours": 12,
         "spend_per_person": 97000
       },
       "202606": {
@@ -2529,7 +2634,7 @@
       "202605": {
         "resident_pop": 39727,
         "stay_pop": 207751,
-        "stay_ratio": 5.0,
+        "stay_ratio": 5,
         "avg_stay_hours": 14.6,
         "spend_per_person": 108000
       },
@@ -2740,7 +2845,7 @@
       "202606": {
         "resident_pop": 73812,
         "stay_pop": 228720,
-        "stay_ratio": 3.0,
+        "stay_ratio": 3,
         "avg_stay_hours": 12.5,
         "spend_per_person": 143000
       },
@@ -2870,7 +2975,7 @@
         "resident_pop": 21144,
         "stay_pop": 88505,
         "stay_ratio": 4.1,
-        "avg_stay_hours": 12.0,
+        "avg_stay_hours": 12,
         "spend_per_person": 106000
       },
       "202606": {
@@ -2937,7 +3042,7 @@
       "202605": {
         "resident_pop": 27611,
         "stay_pop": 140756,
-        "stay_ratio": 5.0,
+        "stay_ratio": 5,
         "avg_stay_hours": 10.7,
         "spend_per_person": 77000
       },
@@ -2971,7 +3076,7 @@
       "202605": {
         "resident_pop": 50148,
         "stay_pop": 365628,
-        "stay_ratio": 7.0,
+        "stay_ratio": 7,
         "avg_stay_hours": 11.2,
         "spend_per_person": 110000
       },
@@ -3019,7 +3124,7 @@
       "avg": {
         "resident_pop": 46978,
         "stay_pop": 339437,
-        "stay_ratio": 7.0,
+        "stay_ratio": 7,
         "avg_stay_hours": 11.45,
         "spend_per_person": 99000
       }

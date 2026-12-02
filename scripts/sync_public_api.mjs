@@ -4,9 +4,9 @@
  *
  * 지원 API (환경변수 또는 GitHub Secrets에 키 등록 시 자동 호출 — 키는 절대 코드에 저장하지 않음):
  * 1) DATA_GO_KR_KEY : 공공데이터포털 일반인증키 (Decoding 키)
- *    - 한국관광공사 TourAPI 4.0 (KorService2): 시범 3거점(단양·고흥·의성) 관광지(12)·문화시설(14)·숙박(32) 실시간 집계
- *    - 국토교통부 건축HUB 건축물대장 표제부 (BldRgstHubService): 시범 3거점 중심 읍 건축물대장 총 건수 실시간 조회
- * 2) KOSIS_API_KEY  : 통계청 KOSIS 공유서비스 OpenAPI (선택)
+ *    - 한국관광공사 TourAPI 4.0 (KorService2): 시범 3거점(단양·고흥·의성) + 2026.10 신규지정 3곳(금정·동두천·통영) 관광지(12)·숙박(32) 실시간 집계
+ *    - 국토교통부 건축HUB 건축물대장 표제부 (BldRgstHubService): 시범 거점 건축물대장 실시간 조회
+ * 2) KOSIS_API_KEY  : 통계청 KOSIS 공유서비스 OpenAPI (선택 — 미거주주택 DT_1JU1512 등 자동 보강)
  */
 import fs from 'fs';
 import path from 'path';
@@ -44,9 +44,12 @@ async function fetchTourPilotInfra(key) {
   const findArea = (kw) => areaItems.find(x => String(x.name).includes(kw))?.code;
 
   const targets = [
-    { adm_cd: '43800', name: '충청북도 단양군', areaKw: '충청북', sggKw: '단양' },
-    { adm_cd: '46770', name: '전라남도 고흥군', areaKw: '전라남', sggKw: '고흥' },
-    { adm_cd: '47730', name: '경상북도 의성군', areaKw: '경상북', sggKw: '의성' }
+    { adm_cd: '43800', name: '충청북도 단양군', areaKw: '충청북', sggKw: '단양', group: 'pilot' },
+    { adm_cd: '46770', name: '전라남도 고흥군', areaKw: '전라남', sggKw: '고흥', group: 'pilot' },
+    { adm_cd: '47730', name: '경상북도 의성군', areaKw: '경상북', sggKw: '의성', group: 'pilot' },
+    { adm_cd: '26410', name: '부산광역시 금정구', areaKw: '부산', sggKw: '금정', group: 'new_2026_10' },
+    { adm_cd: '41250', name: '경기도 동두천시', areaKw: '경기', sggKw: '동두천', group: 'new_2026_10' },
+    { adm_cd: '48220', name: '경상남도 통영시', areaKw: '경상남', sggKw: '통영', group: 'new_2026_10' }
   ];
 
   const pilotTour = {};
@@ -73,12 +76,13 @@ async function fetchTourPilotInfra(key) {
     }
     pilotTour[t.adm_cd] = {
       name: t.name,
+      group: t.group,
       areaCode,
       sigunguCode: sggCode,
       ...counts
     };
   }
-  return { ok: Object.keys(pilotTour).length === 3, data: pilotTour };
+  return { ok: Object.keys(pilotTour).length === targets.length, data: pilotTour };
 }
 
 async function fetchBldHubPilot(key) {

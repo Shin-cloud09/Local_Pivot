@@ -281,13 +281,21 @@ window.LocalPivot = (() => {
     const medUnoccRate = median(unoccRates);
 
     const lp = region.living_pop?.avg;
-    if (!lp || !Number.isFinite(region.extinction_index)) {
+    const unoccRateRank = Number.isFinite(region.unoccupied_rate) ? rankDesc(unoccRates, region.unoccupied_rate) : '—';
+    const extRiskRank = Number.isFinite(region.extinction_index)
+      ? extIndices.filter(x => x < region.extinction_index).length + 1
+      : '—';
+
+    if (!lp || !Number.isFinite(lp.stay_ratio) || !Number.isFinite(lp.avg_stay_hours) || !Number.isFinite(region.extinction_index)) {
+      const isNewWave = Boolean(region.designated_wave);
       return {
-        typeLabel: '분류 보류(결측)',
-        recommendedKey: 'A',
-        recommendedText: '현장 기초자료 확인 후 검토',
-        reason: '일부 핵심 지표가 누락되어 자동 분류를 보류했습니다.',
-        ranks: { stayRatioRank: '—', stayHoursRank: '—', unoccRateRank: '—', extRiskRank: '—', total: list.length }
+        typeLabel: isNewWave ? '신규지정-기초검토형' : '분류 보류(결측)',
+        recommendedKey: 'B',
+        recommendedText: 'A·B·C 병행 비교 후 지역 여건에 맞춰 선택',
+        reason: isNewWave
+          ? `${region.designated_wave} 지정 지역(행안부 고시 제2026-61호)으로 2026.05~06 89개 생활인구 공표 범위 외입니다. 미거주율(${fmtDec(region.unoccupied_rate, 2)}%, ${list.length}개 중 ${unoccRateRank}위)과 자체 CSV를 바탕으로 3대 대안을 병렬 비교하세요.`
+          : '일부 핵심 지표가 누락되어 자동 분류를 보류했습니다.',
+        ranks: { stayRatioRank: '—', stayHoursRank: '—', unoccRateRank, extRiskRank, total: list.length }
       };
     }
 
@@ -382,14 +390,104 @@ window.LocalPivot = (() => {
     };
   }
 
+  let _cachedRegions = null;
+
+  function openRegionPicker() {
+    const regions = _cachedRegions;
+    if (!regions) return;
+    let modal = document.getElementById('lpRegionModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'lpRegionModal';
+      modal.className = 'modal-backdrop';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'lpRegionModalTitle');
+      modal.innerHTML = `
+        <div class="modal-box" style="width:min(94%, 520px);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="badge badge-accent">전국 92개 인구감소지역</span>
+            <button type="button" id="lpRegionCloseBtn" class="btn btn-sm" aria-label="닫기">닫기 ✕</button>
+          </div>
+          <h2 id="lpRegionModalTitle" style="margin-top:10px;">대상 지자체 빠른 변경</h2>
+          <input type="text" id="lpRegionSearch" placeholder="시·군·구 이름 검색 (예: 단양, 금정구, 통영, 동두천)" style="width:100%;margin:8px 0 10px;" />
+          <div id="lpRegionList" class="region-picker-list"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      const close = () => modal.classList.remove('open');
+      document.getElementById('lpRegionCloseBtn').addEventListener('click', close);
+      modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+      document.getElementById('lpRegionSearch').addEventListener('input', (e) => renderRegionPickerList(e.target.value));
+    }
+    const searchEl = document.getElementById('lpRegionSearch');
+    if (searchEl) searchEl.value = '';
+    renderRegionPickerList('');
+    modal.classList.add('open');
+    setTimeout(() => { if (searchEl) searchEl.focus(); }, 30);
+  }
+
+  function renderRegionPickerList(keyword) {
+    const listEl = document.getElementById('lpRegionList');
+    if (!listEl || !_cachedRegions) return;
+    const kw = String(keyword || '').trim().toLowerCase();
+    const curCode = getState().regionCode;
+    const pilotCodes = ['43800', '46770', '47730'];
+    const newCodes = ['26410', '41250', '48220'];
+    const all = Object.values(_cachedRegions);
+    const match = r => !kw || r.full_name.toLowerCase().includes(kw) || r.sigungu_name.toLowerCase().includes(kw);
+
+    const groups = [
+      ['시범 거점 (3곳)', pilotCodes.map(c => _cachedRegions[c]).filter(Boolean).filter(match)],
+      ['2026.10 신규 지정 (3곳)', newCodes.map(c => _cachedRegions[c]).filter(Boolean).filter(match)],
+      ['그 외 인구감소지역 (86곳)', all.filter(r => !pilotCodes.includes(r.adm_cd) && !newCodes.includes(r.adm_cd)).filter(match).sort((a, b) => a.full_name.localeCompare(b.full_name, 'ko'))]
+    ];
+
+    const html = groups.filter(([, items]) => items.length > 0).map(([label, items]) => `
+      <div class="region-picker-group">${escapeHtml(label)}</div>
+      <div class="region-picker-grid">
+        ${items.map(r => `
+          <button type="button" class="region-picker-item ${r.adm_cd === curCode ? 'active' : ''}" data-code="${r.adm_cd}">
+            <span>${escapeHtml(r.full_name)}</span>
+            ${r.designated_wave ? '<span class="badge badge-earth" style="font-size:10px;padding:1px 6px;">신규</span>' : ''}
+          </button>
+        `).join('')}
+      </div>
+    `).join('');
+
+    listEl.innerHTML = html || '<div style="padding:18px;text-align:center;color:#5c634d;font-size:13px;">검색 결과가 없습니다.</div>';
+    listEl.querySelectorAll('.region-picker-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextCode = btn.dataset.code;
+        setState({ regionCode: nextCode });
+        renderNavStatus(_cachedRegions);
+        const modal = document.getElementById('lpRegionModal');
+        if (modal) modal.classList.remove('open');
+        window.dispatchEvent(new CustomEvent('lp:region-change', { detail: { regionCode: nextCode } }));
+      });
+    });
+  }
+
   function renderNavStatus(regions) {
+    if (regions) _cachedRegions = regions;
     const state = getState();
     const resolved = (regions && regions[state.regionCode]) ? regions[state.regionCode] : (regions && regions['43800']);
     const custom = getCustomForRegion(resolved ? resolved.adm_cd : state.regionCode);
     const regEl = document.getElementById('gnbRegionPill');
     const modeEl = document.getElementById('gnbModePill');
     if (regEl && resolved) {
-      regEl.textContent = `선택: ${resolved.full_name}`;
+      regEl.textContent = `지역: ${resolved.full_name} ▾`;
+      regEl.title = '클릭하여 대상 지자체 변경 (92곳)';
+      regEl.setAttribute('role', 'button');
+      regEl.setAttribute('tabindex', '0');
+      if (!regEl.dataset.pickerBound) {
+        regEl.dataset.pickerBound = '1';
+        regEl.addEventListener('click', openRegionPicker);
+        regEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRegionPicker(); }
+        });
+      }
     }
     if (modeEl) {
       if (custom) {
@@ -464,7 +562,7 @@ window.LocalPivot = (() => {
             여러 부서에 흩어진 인구·주택·관광·예산 자료를 한곳에 모아 <strong>① 현황 파악 → ② 타 지역 비교 → ③ 예산 시뮬레이션 → ④ 결재 보고서</strong>까지 빠르게 검토합니다.
           </p>
           <div class="modal-step-grid">
-            <div class="modal-step-card"><strong>1. 현황 진단 · 지역 비교</strong>89개 지도에서 우리 시·군을 선택하고 인근·유사 지자체와 핵심 지표를 나란히 비교합니다.</div>
+            <div class="modal-step-card"><strong>1. 현황 진단 · 지역 비교</strong>92개 지도(2026.10 신규 3곳 포함)에서 우리 시·군을 선택하고 타 지자체와 핵심 지표를 비교합니다.</div>
             <div class="modal-step-card"><strong>2. 거점 · 공공 사례</strong>단양·고흥·의성 12개월 기저 수요와 전국 8건 공공 사례의 실제 예산을 참고합니다.</div>
             <div class="modal-step-card"><strong>3. 대안 시뮬레이션</strong>예산·가동률 또는 자체 CSV로 3대 대안의 5년 재정부담과 효과 범위를 비교합니다.</div>
             <div class="modal-step-card"><strong>4. 결재용 보고서 출력</strong>사전 점검 후 결재란 포함 A4 보고서 인쇄 또는 한글(HWP) 요약표를 복사합니다.</div>
@@ -588,7 +686,7 @@ window.LocalPivot = (() => {
     escapeHtml, fmt, fmtDec, fmtMan, fmtKoreanMoney, fmtMoney, fmtWonAsMan, certBadge,
     getState, setState, getCustomData, setCustomData, getCustomForRegion, matchRegionFromName,
     fetchCachedJSON, diagnoseRegion, estimateRows, evaluateFeasibilityStatus,
-    renderNavStatus, initChrome, debounce, periodLabel
+    renderNavStatus, openRegionPicker, initChrome, debounce, periodLabel
   };
 })();
 
