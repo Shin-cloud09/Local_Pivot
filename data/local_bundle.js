@@ -3489,7 +3489,7 @@ window.LOCAL_PIVOT_DATA["data/sgg_non_target_names.json"] = {
   "52710": "전북특별자치도 완주군"
 };
 window.LOCAL_PIVOT_DATA["data/api_sync_meta.json"] = {
-  "last_checked_kst": "2026. 12. 2. AM 12:28:14",
+  "last_checked_kst": "2026. 12. 2. PM 6:50:50",
   "mode": "api_sync_enabled",
   "note": "집계표-화면 수치 100% 일치를 위해 대시보드는 검증된 공식 스냅샷을 기본 탑재하며, 보조 공공 API(TourAPI 4.0 · 건축HUB) 동기화 결과를 투명하게 공개합니다.",
   "apis": [
@@ -3497,7 +3497,7 @@ window.LOCAL_PIVOT_DATA["data/api_sync_meta.json"] = {
       "id": "tour_api_4",
       "provider": "한국관광공사 TourAPI 4.0 (KorService2)",
       "status": "연동 성공",
-      "detail": "단양군(전체 24건·관광지 5·숙박 0), 고흥군(전체 5건·관광지 1·숙박 0), 의성군(전체 8건·관광지 1·숙박 1)"
+      "detail": "금정구(전체 1건·관광지 1·숙박 0), 동두천시(전체 15건·관광지 0·숙박 0), 단양군(전체 24건·관광지 5·숙박 0), 고흥군(전체 4건·관광지 1·숙박 0), 의성군(전체 8건·관광지 1·숙박 1), 통영시(전체 41건·관광지 2·숙박 2)"
     },
     {
       "id": "building_hub",
@@ -3508,10 +3508,29 @@ window.LOCAL_PIVOT_DATA["data/api_sync_meta.json"] = {
   ]
 };
 window.LOCAL_PIVOT_DATA["data/api_live_enrichment.json"] = {
-  "synced_at_kst": "2026. 12. 2. AM 12:28:14",
+  "synced_at_kst": "2026. 12. 2. PM 6:50:50",
   "tour_api_4": {
+    "26410": {
+      "name": "부산광역시 금정구",
+      "group": "new_2026_10",
+      "areaCode": "6",
+      "sigunguCode": "2",
+      "total_resources": 1,
+      "attractions": 1,
+      "lodging": 0
+    },
+    "41250": {
+      "name": "경기도 동두천시",
+      "group": "new_2026_10",
+      "areaCode": "31",
+      "sigunguCode": "10",
+      "total_resources": 15,
+      "attractions": 0,
+      "lodging": 0
+    },
     "43800": {
       "name": "충청북도 단양군",
+      "group": "pilot",
       "areaCode": "33",
       "sigunguCode": "2",
       "total_resources": 24,
@@ -3520,19 +3539,30 @@ window.LOCAL_PIVOT_DATA["data/api_live_enrichment.json"] = {
     },
     "46770": {
       "name": "전라남도 고흥군",
+      "group": "pilot",
       "areaCode": "38",
       "sigunguCode": "2",
-      "total_resources": 5,
+      "total_resources": 4,
       "attractions": 1,
       "lodging": 0
     },
     "47730": {
       "name": "경상북도 의성군",
+      "group": "pilot",
       "areaCode": "35",
       "sigunguCode": "19",
       "total_resources": 8,
       "attractions": 1,
       "lodging": 1
+    },
+    "48220": {
+      "name": "경상남도 통영시",
+      "group": "new_2026_10",
+      "areaCode": "36",
+      "sigunguCode": "17",
+      "total_resources": 41,
+      "attractions": 2,
+      "lodging": 2
     }
   },
   "building_hub": {
