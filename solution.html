@@ -53,56 +53,94 @@
 
     <div class="card">
       <h2>
-        <span id="pilotRegionHeading">시범 거점 12개월 기저 수요(관광·소비) 추이</span>
+        <span id="pilotRegionHeading">시범 사업 추진 성과 · 효과 분석 (10개 거점)</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn btn-sm pilot-tab-btn active" data-code="43800">충북 단양군</button>
           <button type="button" class="btn btn-sm pilot-tab-btn" data-code="46770">전남 고흥군</button>
           <button type="button" class="btn btn-sm pilot-tab-btn" data-code="47730">경북 의성군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="46820">전남 해남군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="48840">경남 남해군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="46890">전남 완도군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="46810">전남 강진군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="47820">경북 청도군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="47770">경북 영덕군</button>
+          <button type="button" class="btn btn-sm pilot-tab-btn" data-code="51230">강원 삼척시</button>
         </div>
       </h2>
 
-      <div class="notice" style="margin:0 0 14px;">
-        <strong>[인과 해석 주의]</strong> 아래 12개월 통계는 해당 군 전체의 기저 수요이며, 빈집 시범사업(1~4동)의 직접 성과가 아닙니다.
-      </div>
+      <div id="pilotEffectBanner" class="info-box" style="margin:0 0 14px;border-left:4px solid #556b2f;background:#f8faf3;font-size:13.5px;"></div>
 
       <div class="grid-4" style="margin-bottom:16px;">
         <div class="kpi highlight">
-          <div class="kpi-label"><span>12개월 총 방문 횟수</span> <span class="tag-cert tag-official">[공식]</span></div>
-          <div class="kpi-val" id="pKpiVisits">—</div>
-          <div class="kpi-sub" id="pKpiVisitsSub">중복 방문 포함 연인원 기준</div>
+          <div class="kpi-label"><span>시범사업 전환·정비 규모</span> <span class="tag-cert tag-official">[공고]</span></div>
+          <div class="kpi-val" id="eKpiScale" style="font-size:1.18rem;">—</div>
+          <div class="kpi-sub" id="eKpiScaleSub">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label"><span>월평균 숙박방문자 비율</span> <span class="tag-cert tag-official">[공식]</span></div>
-          <div class="kpi-val" id="pKpiOvernight">—</div>
-          <div class="kpi-sub" id="pKpiOvernightSub">12개월 단순평균</div>
+          <div class="kpi-label"><span>확보 사업비 · 호당 단가</span> <span class="tag-cert tag-official">[공고]</span></div>
+          <div class="kpi-val" id="eKpiBudget" style="font-size:1.12rem;">—</div>
+          <div class="kpi-sub" id="eKpiBudgetSub">—</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label"><span>월평균 숙박일수</span> <span class="tag-cert tag-official">[공식]</span></div>
-          <div class="kpi-val" id="pKpiLodging">—</div>
-          <div class="kpi-sub">12개월 단순평균 (숙박객 기준)</div>
+          <div class="kpi-label"><span>연간 체류유입 추정 효과</span> <span class="tag-cert tag-assumed">[추정]</span></div>
+          <div class="kpi-val" id="eKpiStayGain">—</div>
+          <div class="kpi-sub" id="eKpiStayGainSub">기준 가동률 55% · 보수~낙관 범위</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label"><span>12개월 외지인 소비 합계</span> <span class="tag-cert tag-official">[공식]</span></div>
-          <div class="kpi-val" id="pKpiSpend">—</div>
-          <div class="kpi-sub">신용카드 외지인 지출 (군 전체)</div>
+          <div class="kpi-label"><span>체류 관련 소비·정착 효과</span> <span class="tag-cert tag-assumed">[추정]</span></div>
+          <div class="kpi-val" id="eKpiSpendGain">—</div>
+          <div class="kpi-sub" id="eKpiSpendGainSub">신규 정착(등록) 추정 포함</div>
         </div>
       </div>
 
-      <div class="toolbar">
-        <span style="font-size:13px;font-weight:700;color:#556b2f;">월별 차트 항목:</span>
-        <button type="button" class="btn btn-sm chart-mode-btn active" data-mode="visits">방문 횟수(회)</button>
-        <button type="button" class="btn btn-sm chart-mode-btn" data-mode="overnight">숙박비율(%)</button>
-        <button type="button" class="btn btn-sm chart-mode-btn" data-mode="lodging">숙박일수(박)</button>
-        <button type="button" class="btn btn-sm chart-mode-btn" data-mode="spend">외지인 소비(만 원)</button>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div id="pilotImpactChart" class="chart-box"></div>
+        <div id="pilotGradeOrSectorChart" class="chart-box"></div>
       </div>
 
-      <div class="grid-2">
-        <div id="pilotTrendChart" class="chart-box"></div>
-        <div id="pilotIndustryChart" class="chart-box"></div>
-      </div>
+      <div id="causalityGuardBox" class="info-box" style="margin-top:8px;border-left:4px solid #8b7355;font-size:13.2px;"></div>
+      <p id="danyangLodgingNote" class="info-box" style="margin-top:10px;font-size:12.8px;"></p>
 
-      <div id="causalityGuardBox" class="info-box" style="margin-top:16px;border-left:4px solid #8b7355;font-size:13.2px;"></div>
-      <p id="danyangLodgingNote" class="info-box" style="margin-top:12px;font-size:12.8px;"></p>
+      <details style="margin-top:14px;border:1px solid #dfe5d5;border-radius:10px;padding:10px 14px;background:#fafbf8;">
+        <summary style="cursor:pointer;font-weight:700;color:#415323;font-size:13.5px;">
+          [참고] 해당 시·군 전체 12개월 거시 관광 기저 수요 추이 보기 (한국관광 데이터랩)
+        </summary>
+        <div style="margin-top:12px;">
+          <div class="grid-4" style="margin-bottom:12px;">
+            <div class="kpi">
+              <div class="kpi-label"><span>12개월 총 방문 횟수</span> <span class="tag-cert tag-official">[공식]</span></div>
+              <div class="kpi-val" id="pKpiVisits">—</div>
+              <div class="kpi-sub" id="pKpiVisitsSub">중복 방문 포함 연인원 기준</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label"><span>월평균 숙박방문자 비율</span> <span class="tag-cert tag-official">[공식]</span></div>
+              <div class="kpi-val" id="pKpiOvernight">—</div>
+              <div class="kpi-sub" id="pKpiOvernightSub">12개월 단순평균</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label"><span>월평균 숙박일수</span> <span class="tag-cert tag-official">[공식]</span></div>
+              <div class="kpi-val" id="pKpiLodging">—</div>
+              <div class="kpi-sub">12개월 단순평균 (숙박객 기준)</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label"><span>12개월 외지인 소비 합계</span> <span class="tag-cert tag-official">[공식]</span></div>
+              <div class="kpi-val" id="pKpiSpend">—</div>
+              <div class="kpi-sub">신용카드 외지인 지출 (군 전체)</div>
+            </div>
+          </div>
+          <div class="toolbar">
+            <span style="font-size:13px;font-weight:700;color:#556b2f;">월별 차트 항목:</span>
+            <button type="button" class="btn btn-sm chart-mode-btn active" data-mode="visits">방문 횟수(회)</button>
+            <button type="button" class="btn btn-sm chart-mode-btn" data-mode="overnight">숙박비율(%)</button>
+            <button type="button" class="btn btn-sm chart-mode-btn" data-mode="lodging">숙박일수(박)</button>
+            <button type="button" class="btn btn-sm chart-mode-btn" data-mode="spend">외지인 소비(만 원)</button>
+          </div>
+          <div class="grid-2">
+            <div id="pilotTrendChart" class="chart-box"></div>
+            <div id="pilotIndustryChart" class="chart-box"></div>
+          </div>
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -110,7 +148,7 @@
         <span>실제 전환비 및 후보 주택 조사 현황</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <span class="badge badge-warn">미확인 값은 0이나 계획값으로 대체하지 않음</span>
-          <button type="button" id="toggleAllPilotsBtn" class="btn btn-sm">3개 지역 전체 비교</button>
+          <button type="button" id="toggleAllPilotsBtn" class="btn btn-sm">시범 10개 지역 전체 비교</button>
         </div>
       </h2>
       <div id="pilotFactCards"></div>
@@ -140,7 +178,7 @@
   <footer>
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 92개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
-      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 한국고용정보원 소멸위험지수(2024.03), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
+      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
       <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>

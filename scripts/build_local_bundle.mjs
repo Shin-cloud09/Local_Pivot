@@ -14,6 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 const FILES = [
   'data/regions_89_master.json',
   'data/pilot_3regions_monthly.json',
+  'data/pilot_vacant_grades.json',
   'data/public_cases.json',
   'data/sgg_non_target_names.json',
   'data/api_sync_meta.json',

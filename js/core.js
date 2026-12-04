@@ -4,7 +4,7 @@
  * - 외부 API·CDN 의존성 0건 (js/vendor 로컬 내장 + data/local_bundle.js 오프라인 즉시 실행)
  */
 window.LocalPivot = (() => {
-  const STATE_KEY = 'localPivot_state_v5';
+  const STATE_KEY = 'localPivot_state_v6';
   const CUSTOM_KEY = 'localPivot_customData_v5';
   const GUIDE_KEY = 'localPivot_guideDismissed_v5';
 
@@ -19,7 +19,7 @@ window.LocalPivot = (() => {
       capacityUnit: '운영일',
       monthlyVisitorsPerUnit: 16,
       residentGainPerUnit: 0.0,
-      spendMultiplier: 1.00,
+      spendMultiplier: 1.35,
       initCostMan: 8000,
       opCostMan: 1200,
       refText: '거점 사례 10억~55억 원 참고',
@@ -433,15 +433,15 @@ window.LocalPivot = (() => {
     if (!listEl || !_cachedRegions) return;
     const kw = String(keyword || '').trim().toLowerCase();
     const curCode = getState().regionCode;
-    const pilotCodes = ['43800', '46770', '47730'];
+    const pilotCodes = ['43800', '46770', '47730', '46820', '48840', '46890', '46810', '47820', '47770', '51230'];
     const newCodes = ['26410', '41250', '48220'];
     const all = Object.values(_cachedRegions);
     const match = r => !kw || r.full_name.toLowerCase().includes(kw) || r.sigungu_name.toLowerCase().includes(kw);
 
     const groups = [
-      ['시범 거점 (3곳)', pilotCodes.map(c => _cachedRegions[c]).filter(Boolean).filter(match)],
+      ['시범 거점 (10곳)', pilotCodes.map(c => _cachedRegions[c]).filter(Boolean).filter(match)],
       ['2026.10 신규 지정 (3곳)', newCodes.map(c => _cachedRegions[c]).filter(Boolean).filter(match)],
-      ['그 외 인구감소지역 (86곳)', all.filter(r => !pilotCodes.includes(r.adm_cd) && !newCodes.includes(r.adm_cd)).filter(match).sort((a, b) => a.full_name.localeCompare(b.full_name, 'ko'))]
+      ['그 외 인구감소지역 (79곳)', all.filter(r => !pilotCodes.includes(r.adm_cd) && !newCodes.includes(r.adm_cd)).filter(match).sort((a, b) => a.full_name.localeCompare(b.full_name, 'ko'))]
     ];
 
     const html = groups.filter(([, items]) => items.length > 0).map(([label, items]) => `

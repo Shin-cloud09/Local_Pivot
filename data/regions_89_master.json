@@ -4,7 +4,7 @@
     "sido_name": "부산광역시",
     "sigungu_name": "서구",
     "full_name": "부산광역시 서구",
-    "extinction_index": 0.3796,
+    "extinction_index": 0.3144,
     "extinction_class": "소멸위험지역",
     "total_housing": 46022,
     "unoccupied_housing": 5637,
@@ -31,14 +31,19 @@
         "avg_stay_hours": 9.95,
         "spend_per_person": 181000
       }
-    }
+    },
+    "extinction_index_2024": 0.3796,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 10255,
+    "extinction_pop_65_plus": 32615,
+    "resident_pop_202611": 100530
   },
   "26170": {
     "adm_cd": "26170",
     "sido_name": "부산광역시",
     "sigungu_name": "동구",
     "full_name": "부산광역시 동구",
-    "extinction_index": 0.3946,
+    "extinction_index": 0.3384,
     "extinction_class": "소멸위험지역",
     "total_housing": 36664,
     "unoccupied_housing": 5745,
@@ -65,14 +70,19 @@
         "avg_stay_hours": 9.1,
         "spend_per_person": 110500
       }
-    }
+    },
+    "extinction_index_2024": 0.3946,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 9029,
+    "extinction_pop_65_plus": 26683,
+    "resident_pop_202611": 82830
   },
   "26200": {
     "adm_cd": "26200",
     "sido_name": "부산광역시",
     "sigungu_name": "영도구",
     "full_name": "부산광역시 영도구",
-    "extinction_index": 0.2564,
+    "extinction_index": 0.2101,
     "extinction_class": "소멸위험지역",
     "total_housing": 50018,
     "unoccupied_housing": 7712,
@@ -99,7 +109,12 @@
         "avg_stay_hours": 10.55,
         "spend_per_person": 81500
       }
-    }
+    },
+    "extinction_index_2024": 0.2564,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 7676,
+    "extinction_pop_65_plus": 36542,
+    "resident_pop_202611": 99642
   },
   "26410": {
     "adm_cd": "26410",
@@ -107,8 +122,8 @@
     "sigungu_name": "금정구",
     "full_name": "부산광역시 금정구",
     "designated_wave": "2026.10 신규",
-    "extinction_index": null,
-    "extinction_class": "소멸위험진입지역",
+    "extinction_index": 0.3469,
+    "extinction_class": "소멸위험지역",
     "total_housing": 105347,
     "unoccupied_housing": 9903,
     "unoccupied_rate": 9.4,
@@ -134,14 +149,19 @@
         "avg_stay_hours": null,
         "spend_per_person": null
       }
-    }
+    },
+    "extinction_index_2024": null,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 21164,
+    "extinction_pop_65_plus": 61001,
+    "resident_pop_202611": 204821
   },
   "27170": {
     "adm_cd": "27170",
     "sido_name": "대구광역시",
     "sigungu_name": "서구",
     "full_name": "대구광역시 서구",
-    "extinction_index": 0.3659,
+    "extinction_index": 0.3072,
     "extinction_class": "소멸위험지역",
     "total_housing": 63126,
     "unoccupied_housing": 6093,
@@ -168,14 +188,19 @@
         "avg_stay_hours": 10.1,
         "spend_per_person": 163000
       }
-    }
+    },
+    "extinction_index_2024": 0.3659,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 15201,
+    "extinction_pop_65_plus": 49478,
+    "resident_pop_202611": 162882
   },
   "27200": {
     "adm_cd": "27200",
     "sido_name": "대구광역시",
     "sigungu_name": "남구",
     "full_name": "대구광역시 남구",
-    "extinction_index": 0.4505,
+    "extinction_index": 0.4289,
     "extinction_class": "소멸위험지역",
     "total_housing": 47049,
     "unoccupied_housing": 3643,
@@ -202,14 +227,19 @@
         "avg_stay_hours": 10.35,
         "spend_per_person": 151000
       }
-    }
+    },
+    "extinction_index_2024": 0.4505,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 17451,
+    "extinction_pop_65_plus": 40689,
+    "resident_pop_202611": 142036
   },
   "27720": {
     "adm_cd": "27720",
     "sido_name": "대구광역시",
     "sigungu_name": "군위군",
     "full_name": "대구광역시 군위군",
-    "extinction_index": 0.0877,
+    "extinction_index": 0.0704,
     "extinction_class": "소멸고위험지역",
     "total_housing": 11083,
     "unoccupied_housing": 1355,
@@ -236,14 +266,19 @@
         "avg_stay_hours": 9.7,
         "spend_per_person": 120500
       }
-    }
+    },
+    "extinction_index_2024": 0.0877,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 798,
+    "extinction_pop_65_plus": 11343,
+    "resident_pop_202611": 22345
   },
   "28710": {
     "adm_cd": "28710",
     "sido_name": "인천광역시",
     "sigungu_name": "강화군",
     "full_name": "인천광역시 강화군",
-    "extinction_index": 0.1626,
+    "extinction_index": 0.1332,
     "extinction_class": "소멸고위험지역",
     "total_housing": 33288,
     "unoccupied_housing": 5639,
@@ -270,14 +305,19 @@
         "avg_stay_hours": 11.1,
         "spend_per_person": 89000
       }
-    }
+    },
+    "extinction_index_2024": 0.1626,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3926,
+    "extinction_pop_65_plus": 29467,
+    "resident_pop_202611": 69385
   },
   "28720": {
     "adm_cd": "28720",
     "sido_name": "인천광역시",
     "sigungu_name": "옹진군",
     "full_name": "인천광역시 옹진군",
-    "extinction_index": 0.194,
+    "extinction_index": 0.1425,
     "extinction_class": "소멸고위험지역",
     "total_housing": 8614,
     "unoccupied_housing": 1127,
@@ -304,7 +344,12 @@
         "avg_stay_hours": 12.75,
         "spend_per_person": 91500
       }
-    }
+    },
+    "extinction_index_2024": 0.194,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1053,
+    "extinction_pop_65_plus": 7388,
+    "resident_pop_202611": 19228
   },
   "41250": {
     "adm_cd": "41250",
@@ -312,8 +357,8 @@
     "sigungu_name": "동두천시",
     "full_name": "경기도 동두천시",
     "designated_wave": "2026.10 신규",
-    "extinction_index": 0.3447,
-    "extinction_class": "소멸위험진입지역",
+    "extinction_index": 0.3053,
+    "extinction_class": "소멸위험지역",
     "total_housing": 40994,
     "unoccupied_housing": 5501,
     "unoccupied_rate": 13.42,
@@ -339,14 +384,19 @@
         "avg_stay_hours": null,
         "spend_per_person": null
       }
-    }
+    },
+    "extinction_index_2024": 0.3447,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 7586,
+    "extinction_pop_65_plus": 24849,
+    "resident_pop_202611": 85998
   },
   "41800": {
     "adm_cd": "41800",
     "sido_name": "경기도",
     "sigungu_name": "연천군",
     "full_name": "경기도 연천군",
-    "extinction_index": 0.2464,
+    "extinction_index": 0.2266,
     "extinction_class": "소멸위험지역",
     "total_housing": 18789,
     "unoccupied_housing": 1624,
@@ -373,14 +423,19 @@
         "avg_stay_hours": 12.8,
         "spend_per_person": 103500
       }
-    }
+    },
+    "extinction_index_2024": 0.2464,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3408,
+    "extinction_pop_65_plus": 15041,
+    "resident_pop_202611": 43262
   },
   "41820": {
     "adm_cd": "41820",
     "sido_name": "경기도",
     "sigungu_name": "가평군",
     "full_name": "경기도 가평군",
-    "extinction_index": 0.2556,
+    "extinction_index": 0.21,
     "extinction_class": "소멸위험지역",
     "total_housing": 29910,
     "unoccupied_housing": 5446,
@@ -407,14 +462,19 @@
         "avg_stay_hours": 11.7,
         "spend_per_person": 111000
       }
-    }
+    },
+    "extinction_index_2024": 0.2556,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4587,
+    "extinction_pop_65_plus": 21846,
+    "resident_pop_202611": 61861
   },
   "43150": {
     "adm_cd": "43150",
     "sido_name": "충청북도",
     "sigungu_name": "제천시",
     "full_name": "충청북도 제천시",
-    "extinction_index": 0.3336,
+    "extinction_index": 0.2728,
     "extinction_class": "소멸위험지역",
     "total_housing": 60385,
     "unoccupied_housing": 7501,
@@ -441,14 +501,19 @@
         "avg_stay_hours": 12.7,
         "spend_per_person": 179000
       }
-    }
+    },
+    "extinction_index_2024": 0.3336,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 10624,
+    "extinction_pop_65_plus": 38948,
+    "resident_pop_202611": 127669
   },
   "43720": {
     "adm_cd": "43720",
     "sido_name": "충청북도",
     "sigungu_name": "보은군",
     "full_name": "충청북도 보은군",
-    "extinction_index": 0.1306,
+    "extinction_index": 0.1173,
     "extinction_class": "소멸고위험지역",
     "total_housing": 15931,
     "unoccupied_housing": 2629,
@@ -475,14 +540,19 @@
         "avg_stay_hours": 11.6,
         "spend_per_person": 103000
       }
-    }
+    },
+    "extinction_index_2024": 0.1306,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1615,
+    "extinction_pop_65_plus": 13772,
+    "resident_pop_202611": 31593
   },
   "43730": {
     "adm_cd": "43730",
     "sido_name": "충청북도",
     "sigungu_name": "옥천군",
     "full_name": "충청북도 옥천군",
-    "extinction_index": 0.1809,
+    "extinction_index": 0.1684,
     "extinction_class": "소멸고위험지역",
     "total_housing": 23871,
     "unoccupied_housing": 3273,
@@ -509,14 +579,19 @@
         "avg_stay_hours": 10.25,
         "spend_per_person": 110000
       }
-    }
+    },
+    "extinction_index_2024": 0.1809,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3226,
+    "extinction_pop_65_plus": 19152,
+    "resident_pop_202611": 50809
   },
   "43740": {
     "adm_cd": "43740",
     "sido_name": "충청북도",
     "sigungu_name": "영동군",
     "full_name": "충청북도 영동군",
-    "extinction_index": 0.1569,
+    "extinction_index": 0.1361,
     "extinction_class": "소멸고위험지역",
     "total_housing": 22035,
     "unoccupied_housing": 3150,
@@ -543,14 +618,19 @@
         "avg_stay_hours": 12.45,
         "spend_per_person": 127000
       }
-    }
+    },
+    "extinction_index_2024": 0.1569,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2450,
+    "extinction_pop_65_plus": 18001,
+    "resident_pop_202611": 43036
   },
   "43760": {
     "adm_cd": "43760",
     "sido_name": "충청북도",
     "sigungu_name": "괴산군",
     "full_name": "충청북도 괴산군",
-    "extinction_index": 0.1159,
+    "extinction_index": 0.1034,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17445,
     "unoccupied_housing": 1504,
@@ -577,14 +657,19 @@
         "avg_stay_hours": 11.35,
         "spend_per_person": 97000
       }
-    }
+    },
+    "extinction_index_2024": 0.1159,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1708,
+    "extinction_pop_65_plus": 16517,
+    "resident_pop_202611": 36884
   },
   "43800": {
     "adm_cd": "43800",
     "sido_name": "충청북도",
     "sigungu_name": "단양군",
     "full_name": "충청북도 단양군",
-    "extinction_index": 0.1461,
+    "extinction_index": 0.113,
     "extinction_class": "소멸고위험지역",
     "total_housing": 14464,
     "unoccupied_housing": 2339,
@@ -611,14 +696,19 @@
         "avg_stay_hours": 11.25,
         "spend_per_person": 108500
       }
-    }
+    },
+    "extinction_index_2024": 0.1461,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1289,
+    "extinction_pop_65_plus": 11411,
+    "resident_pop_202611": 26439
   },
   "44150": {
     "adm_cd": "44150",
     "sido_name": "충청남도",
     "sigungu_name": "공주시",
     "full_name": "충청남도 공주시",
-    "extinction_index": 0.2884,
+    "extinction_index": 0.2491,
     "extinction_class": "소멸위험지역",
     "total_housing": 47088,
     "unoccupied_housing": 5992,
@@ -645,15 +735,20 @@
         "avg_stay_hours": 11.05,
         "spend_per_person": 110000
       }
-    }
+    },
+    "extinction_index_2024": 0.2884,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 8550,
+    "extinction_pop_65_plus": 34325,
+    "resident_pop_202611": 99321
   },
   "44180": {
     "adm_cd": "44180",
     "sido_name": "충청남도",
     "sigungu_name": "보령시",
     "full_name": "충청남도 보령시",
-    "extinction_index": 0.2359,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1893,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 45980,
     "unoccupied_housing": 6301,
     "unoccupied_rate": 13.7,
@@ -679,14 +774,19 @@
         "avg_stay_hours": 12.6,
         "spend_per_person": 122500
       }
-    }
+    },
+    "extinction_index_2024": 0.2359,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 5989,
+    "extinction_pop_65_plus": 31636,
+    "resident_pop_202611": 90708
   },
   "44230": {
     "adm_cd": "44230",
     "sido_name": "충청남도",
     "sigungu_name": "논산시",
     "full_name": "충청남도 논산시",
-    "extinction_index": 0.2488,
+    "extinction_index": 0.2047,
     "extinction_class": "소멸위험지역",
     "total_housing": 49308,
     "unoccupied_housing": 6230,
@@ -713,14 +813,19 @@
         "avg_stay_hours": 12.9,
         "spend_per_person": 155500
       }
-    }
+    },
+    "extinction_index_2024": 0.2488,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 7539,
+    "extinction_pop_65_plus": 36826,
+    "resident_pop_202611": 105438
   },
   "44710": {
     "adm_cd": "44710",
     "sido_name": "충청남도",
     "sigungu_name": "금산군",
     "full_name": "충청남도 금산군",
-    "extinction_index": 0.1621,
+    "extinction_index": 0.1345,
     "extinction_class": "소멸고위험지역",
     "total_housing": 24300,
     "unoccupied_housing": 3559,
@@ -747,14 +852,19 @@
         "avg_stay_hours": 10.8,
         "spend_per_person": 120500
       }
-    }
+    },
+    "extinction_index_2024": 0.1621,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2610,
+    "extinction_pop_65_plus": 19402,
+    "resident_pop_202611": 48647
   },
   "44760": {
     "adm_cd": "44760",
     "sido_name": "충청남도",
     "sigungu_name": "부여군",
     "full_name": "충청남도 부여군",
-    "extinction_index": 0.1411,
+    "extinction_index": 0.115,
     "extinction_class": "소멸고위험지역",
     "total_housing": 29159,
     "unoccupied_housing": 3477,
@@ -781,14 +891,19 @@
         "avg_stay_hours": 11.75,
         "spend_per_person": 142000
       }
-    }
+    },
+    "extinction_index_2024": 0.1411,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2961,
+    "extinction_pop_65_plus": 25754,
+    "resident_pop_202611": 57229
   },
   "44770": {
     "adm_cd": "44770",
     "sido_name": "충청남도",
     "sigungu_name": "서천군",
     "full_name": "충청남도 서천군",
-    "extinction_index": 0.1294,
+    "extinction_index": 0.1082,
     "extinction_class": "소멸고위험지역",
     "total_housing": 26181,
     "unoccupied_housing": 4986,
@@ -815,14 +930,19 @@
         "avg_stay_hours": 11.35,
         "spend_per_person": 97000
       }
-    }
+    },
+    "extinction_index_2024": 0.1294,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2280,
+    "extinction_pop_65_plus": 21070,
+    "resident_pop_202611": 46397
   },
   "44790": {
     "adm_cd": "44790",
     "sido_name": "충청남도",
     "sigungu_name": "청양군",
     "full_name": "충청남도 청양군",
-    "extinction_index": 0.1471,
+    "extinction_index": 0.1261,
     "extinction_class": "소멸고위험지역",
     "total_housing": 14380,
     "unoccupied_housing": 1773,
@@ -849,14 +969,19 @@
         "avg_stay_hours": 11.8,
         "spend_per_person": 98500
       }
-    }
+    },
+    "extinction_index_2024": 0.1471,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1647,
+    "extinction_pop_65_plus": 13063,
+    "resident_pop_202611": 29951
   },
   "44810": {
     "adm_cd": "44810",
     "sido_name": "충청남도",
     "sigungu_name": "예산군",
     "full_name": "충청남도 예산군",
-    "extinction_index": 0.1968,
+    "extinction_index": 0.1762,
     "extinction_class": "소멸고위험지역",
     "total_housing": 41272,
     "unoccupied_housing": 6500,
@@ -883,14 +1008,19 @@
         "avg_stay_hours": 11.4,
         "spend_per_person": 125500
       }
-    }
+    },
+    "extinction_index_2024": 0.1968,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 5205,
+    "extinction_pop_65_plus": 29540,
+    "resident_pop_202611": 77712
   },
   "44825": {
     "adm_cd": "44825",
     "sido_name": "충청남도",
     "sigungu_name": "태안군",
     "full_name": "충청남도 태안군",
-    "extinction_index": 0.1572,
+    "extinction_index": 0.1284,
     "extinction_class": "소멸고위험지역",
     "total_housing": 30790,
     "unoccupied_housing": 4788,
@@ -917,15 +1047,20 @@
         "avg_stay_hours": 12.2,
         "spend_per_person": 118500
       }
-    }
+    },
+    "extinction_index_2024": 0.1572,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3111,
+    "extinction_pop_65_plus": 24225,
+    "resident_pop_202611": 58722
   },
   "46710": {
     "adm_cd": "46710",
     "sido_name": "전라남도",
     "sigungu_name": "담양군",
     "full_name": "전라남도 담양군",
-    "extinction_index": 0.2045,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1572,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 20125,
     "unoccupied_housing": 2778,
     "unoccupied_rate": 13.8,
@@ -951,14 +1086,19 @@
         "avg_stay_hours": 9.5,
         "spend_per_person": 103500
       }
-    }
+    },
+    "extinction_index_2024": 0.2045,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2681,
+    "extinction_pop_65_plus": 17051,
+    "resident_pop_202611": 43579
   },
   "46720": {
     "adm_cd": "46720",
     "sido_name": "전라남도",
     "sigungu_name": "곡성군",
     "full_name": "전라남도 곡성군",
-    "extinction_index": 0.1492,
+    "extinction_index": 0.1394,
     "extinction_class": "소멸고위험지역",
     "total_housing": 13896,
     "unoccupied_housing": 2216,
@@ -985,14 +1125,19 @@
         "avg_stay_hours": 9.9,
         "spend_per_person": 97000
       }
-    }
+    },
+    "extinction_index_2024": 0.1492,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1640,
+    "extinction_pop_65_plus": 11764,
+    "resident_pop_202611": 27731
   },
   "46730": {
     "adm_cd": "46730",
     "sido_name": "전라남도",
     "sigungu_name": "구례군",
     "full_name": "전라남도 구례군",
-    "extinction_index": 0.1431,
+    "extinction_index": 0.1307,
     "extinction_class": "소멸고위험지역",
     "total_housing": 12654,
     "unoccupied_housing": 2336,
@@ -1019,14 +1164,19 @@
         "avg_stay_hours": 11.2,
         "spend_per_person": 85000
       }
-    }
+    },
+    "extinction_index_2024": 0.1431,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1352,
+    "extinction_pop_65_plus": 10341,
+    "resident_pop_202611": 24705
   },
   "46770": {
     "adm_cd": "46770",
     "sido_name": "전라남도",
     "sigungu_name": "고흥군",
     "full_name": "전라남도 고흥군",
-    "extinction_index": 0.1043,
+    "extinction_index": 0.0913,
     "extinction_class": "소멸고위험지역",
     "total_housing": 35171,
     "unoccupied_housing": 6695,
@@ -1053,14 +1203,19 @@
         "avg_stay_hours": 13,
         "spend_per_person": 104500
       }
-    }
+    },
+    "extinction_index_2024": 0.1043,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2613,
+    "extinction_pop_65_plus": 28627,
+    "resident_pop_202611": 59009
   },
   "46780": {
     "adm_cd": "46780",
     "sido_name": "전라남도",
     "sigungu_name": "보성군",
     "full_name": "전라남도 보성군",
-    "extinction_index": 0.1184,
+    "extinction_index": 0.1168,
     "extinction_class": "소멸고위험지역",
     "total_housing": 19577,
     "unoccupied_housing": 2816,
@@ -1087,14 +1242,19 @@
         "avg_stay_hours": 10.85,
         "spend_per_person": 103500
       }
-    }
+    },
+    "extinction_index_2024": 0.1184,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2008,
+    "extinction_pop_65_plus": 17187,
+    "resident_pop_202611": 38273
   },
   "46790": {
     "adm_cd": "46790",
     "sido_name": "전라남도",
     "sigungu_name": "화순군",
     "full_name": "전라남도 화순군",
-    "extinction_index": 0.2735,
+    "extinction_index": 0.2393,
     "extinction_class": "소멸위험지역",
     "total_housing": 30181,
     "unoccupied_housing": 5274,
@@ -1121,14 +1281,19 @@
         "avg_stay_hours": 10.85,
         "spend_per_person": 180500
       }
-    }
+    },
+    "extinction_index_2024": 0.2735,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4806,
+    "extinction_pop_65_plus": 20080,
+    "resident_pop_202611": 59671
   },
   "46800": {
     "adm_cd": "46800",
     "sido_name": "전라남도",
     "sigungu_name": "장흥군",
     "full_name": "전라남도 장흥군",
-    "extinction_index": 0.1565,
+    "extinction_index": 0.1378,
     "extinction_class": "소멸고위험지역",
     "total_housing": 18311,
     "unoccupied_housing": 3046,
@@ -1155,14 +1320,19 @@
         "avg_stay_hours": 12.5,
         "spend_per_person": 134000
       }
-    }
+    },
+    "extinction_index_2024": 0.1565,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1937,
+    "extinction_pop_65_plus": 14054,
+    "resident_pop_202611": 33877
   },
   "46810": {
     "adm_cd": "46810",
     "sido_name": "전라남도",
     "sigungu_name": "강진군",
     "full_name": "전라남도 강진군",
-    "extinction_index": 0.1593,
+    "extinction_index": 0.1416,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17545,
     "unoccupied_housing": 3513,
@@ -1189,14 +1359,19 @@
         "avg_stay_hours": 12.1,
         "spend_per_person": 127000
       }
-    }
+    },
+    "extinction_index_2024": 0.1593,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1858,
+    "extinction_pop_65_plus": 13122,
+    "resident_pop_202611": 31662
   },
   "46820": {
     "adm_cd": "46820",
     "sido_name": "전라남도",
     "sigungu_name": "해남군",
     "full_name": "전라남도 해남군",
-    "extinction_index": 0.1607,
+    "extinction_index": 0.14,
     "extinction_class": "소멸고위험지역",
     "total_housing": 31184,
     "unoccupied_housing": 4325,
@@ -1223,15 +1398,20 @@
         "avg_stay_hours": 12.3,
         "spend_per_person": 146000
       }
-    }
+    },
+    "extinction_index_2024": 0.1607,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3462,
+    "extinction_pop_65_plus": 24734,
+    "resident_pop_202611": 61673
   },
   "46830": {
     "adm_cd": "46830",
     "sido_name": "전라남도",
     "sigungu_name": "영암군",
     "full_name": "전라남도 영암군",
-    "extinction_index": 0.2406,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1885,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 28337,
     "unoccupied_housing": 4799,
     "unoccupied_rate": 16.94,
@@ -1257,14 +1437,19 @@
         "avg_stay_hours": 11.5,
         "spend_per_person": 163000
       }
-    }
+    },
+    "extinction_index_2024": 0.2406,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3137,
+    "extinction_pop_65_plus": 16643,
+    "resident_pop_202611": 49879
   },
   "46860": {
     "adm_cd": "46860",
     "sido_name": "전라남도",
     "sigungu_name": "함평군",
     "full_name": "전라남도 함평군",
-    "extinction_index": 0.1336,
+    "extinction_index": 0.129,
     "extinction_class": "소멸고위험지역",
     "total_housing": 15116,
     "unoccupied_housing": 2586,
@@ -1291,14 +1476,19 @@
         "avg_stay_hours": 10.6,
         "spend_per_person": 128000
       }
-    }
+    },
+    "extinction_index_2024": 0.1336,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1666,
+    "extinction_pop_65_plus": 12917,
+    "resident_pop_202611": 30007
   },
   "46870": {
     "adm_cd": "46870",
     "sido_name": "전라남도",
     "sigungu_name": "영광군",
     "full_name": "전라남도 영광군",
-    "extinction_index": 0.25,
+    "extinction_index": 0.2479,
     "extinction_class": "소멸위험지역",
     "total_housing": 24159,
     "unoccupied_housing": 3124,
@@ -1325,14 +1515,19 @@
         "avg_stay_hours": 12.25,
         "spend_per_person": 128500
       }
-    }
+    },
+    "extinction_index_2024": 0.25,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4417,
+    "extinction_pop_65_plus": 17815,
+    "resident_pop_202611": 53323
   },
   "46880": {
     "adm_cd": "46880",
     "sido_name": "전라남도",
     "sigungu_name": "장성군",
     "full_name": "전라남도 장성군",
-    "extinction_index": 0.2021,
+    "extinction_index": 0.2376,
     "extinction_class": "소멸위험지역",
     "total_housing": 20597,
     "unoccupied_housing": 3748,
@@ -1359,14 +1554,19 @@
         "avg_stay_hours": 10.95,
         "spend_per_person": 138500
       }
-    }
+    },
+    "extinction_index_2024": 0.2021,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3727,
+    "extinction_pop_65_plus": 15688,
+    "resident_pop_202611": 46354
   },
   "46890": {
     "adm_cd": "46890",
     "sido_name": "전라남도",
     "sigungu_name": "완도군",
     "full_name": "전라남도 완도군",
-    "extinction_index": 0.1574,
+    "extinction_index": 0.1278,
     "extinction_class": "소멸고위험지역",
     "total_housing": 22717,
     "unoccupied_housing": 3579,
@@ -1393,14 +1593,19 @@
         "avg_stay_hours": 13.3,
         "spend_per_person": 105000
       }
-    }
+    },
+    "extinction_index_2024": 0.1574,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2254,
+    "extinction_pop_65_plus": 17639,
+    "resident_pop_202611": 43869
   },
   "46900": {
     "adm_cd": "46900",
     "sido_name": "전라남도",
     "sigungu_name": "진도군",
     "full_name": "전라남도 진도군",
-    "extinction_index": 0.1672,
+    "extinction_index": 0.1383,
     "extinction_class": "소멸고위험지역",
     "total_housing": 14246,
     "unoccupied_housing": 1712,
@@ -1427,14 +1632,19 @@
         "avg_stay_hours": 13.35,
         "spend_per_person": 116500
       }
-    }
+    },
+    "extinction_index_2024": 0.1672,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1563,
+    "extinction_pop_65_plus": 11305,
+    "resident_pop_202611": 27727
   },
   "46910": {
     "adm_cd": "46910",
     "sido_name": "전라남도",
     "sigungu_name": "신안군",
     "full_name": "전라남도 신안군",
-    "extinction_index": 0.121,
+    "extinction_index": 0.1351,
     "extinction_class": "소멸고위험지역",
     "total_housing": 16637,
     "unoccupied_housing": 1048,
@@ -1461,14 +1671,19 @@
         "avg_stay_hours": 12.8,
         "spend_per_person": 93000
       }
-    }
+    },
+    "extinction_index_2024": 0.121,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2253,
+    "extinction_pop_65_plus": 16681,
+    "resident_pop_202611": 42281
   },
   "47170": {
     "adm_cd": "47170",
     "sido_name": "경상북도",
     "sigungu_name": "안동시",
     "full_name": "경상북도 안동시",
-    "extinction_index": 0.3115,
+    "extinction_index": 0.281,
     "extinction_class": "소멸위험지역",
     "total_housing": 71121,
     "unoccupied_housing": 9238,
@@ -1495,15 +1710,20 @@
         "avg_stay_hours": 13,
         "spend_per_person": 179000
       }
-    }
+    },
+    "extinction_index_2024": 0.3115,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 13212,
+    "extinction_pop_65_plus": 47013,
+    "resident_pop_202611": 151125
   },
   "47210": {
     "adm_cd": "47210",
     "sido_name": "경상북도",
     "sigungu_name": "영주시",
     "full_name": "경상북도 영주시",
-    "extinction_index": 0.2311,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1899,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 43366,
     "unoccupied_housing": 4486,
     "unoccupied_rate": 10.34,
@@ -1529,15 +1749,20 @@
         "avg_stay_hours": 13.75,
         "spend_per_person": 159000
       }
-    }
+    },
+    "extinction_index_2024": 0.2311,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 6370,
+    "extinction_pop_65_plus": 33537,
+    "resident_pop_202611": 95825
   },
   "47230": {
     "adm_cd": "47230",
     "sido_name": "경상북도",
     "sigungu_name": "영천시",
     "full_name": "경상북도 영천시",
-    "extinction_index": 0.2221,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1639,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 45976,
     "unoccupied_housing": 5594,
     "unoccupied_rate": 12.17,
@@ -1563,14 +1788,19 @@
         "avg_stay_hours": 11.45,
         "spend_per_person": 152000
       }
-    }
+    },
+    "extinction_index_2024": 0.2221,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 5730,
+    "extinction_pop_65_plus": 34953,
+    "resident_pop_202611": 92969
   },
   "47250": {
     "adm_cd": "47250",
     "sido_name": "경상북도",
     "sigungu_name": "상주시",
     "full_name": "경상북도 상주시",
-    "extinction_index": 0.1757,
+    "extinction_index": 0.1399,
     "extinction_class": "소멸고위험지역",
     "total_housing": 44444,
     "unoccupied_housing": 6077,
@@ -1597,14 +1827,19 @@
         "avg_stay_hours": 12.5,
         "spend_per_person": 136000
       }
-    }
+    },
+    "extinction_index_2024": 0.1757,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4947,
+    "extinction_pop_65_plus": 35361,
+    "resident_pop_202611": 88464
   },
   "47280": {
     "adm_cd": "47280",
     "sido_name": "경상북도",
     "sigungu_name": "문경시",
     "full_name": "경상북도 문경시",
-    "extinction_index": 0.1923,
+    "extinction_index": 0.1491,
     "extinction_class": "소멸고위험지역",
     "total_housing": 30956,
     "unoccupied_housing": 4111,
@@ -1631,14 +1866,19 @@
         "avg_stay_hours": 11.75,
         "spend_per_person": 123000
       }
-    }
+    },
+    "extinction_index_2024": 0.1923,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3800,
+    "extinction_pop_65_plus": 25479,
+    "resident_pop_202611": 64574
   },
   "47730": {
     "adm_cd": "47730",
     "sido_name": "경상북도",
     "sigungu_name": "의성군",
     "full_name": "경상북도 의성군",
-    "extinction_index": 0.0987,
+    "extinction_index": 0.0766,
     "extinction_class": "소멸고위험지역",
     "total_housing": 26164,
     "unoccupied_housing": 3906,
@@ -1665,14 +1905,19 @@
         "avg_stay_hours": 12.05,
         "spend_per_person": 113500
       }
-    }
+    },
+    "extinction_index_2024": 0.0987,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1849,
+    "extinction_pop_65_plus": 24130,
+    "resident_pop_202611": 47663
   },
   "47750": {
     "adm_cd": "47750",
     "sido_name": "경상북도",
     "sigungu_name": "청송군",
     "full_name": "경상북도 청송군",
-    "extinction_index": 0.1094,
+    "extinction_index": 0.1057,
     "extinction_class": "소멸고위험지역",
     "total_housing": 12446,
     "unoccupied_housing": 1620,
@@ -1699,14 +1944,19 @@
         "avg_stay_hours": 12.55,
         "spend_per_person": 108000
       }
-    }
+    },
+    "extinction_index_2024": 0.1094,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1174,
+    "extinction_pop_65_plus": 11110,
+    "resident_pop_202611": 24706
   },
   "47760": {
     "adm_cd": "47760",
     "sido_name": "경상북도",
     "sigungu_name": "영양군",
     "full_name": "경상북도 영양군",
-    "extinction_index": 0.1149,
+    "extinction_index": 0.1083,
     "extinction_class": "소멸고위험지역",
     "total_housing": 8272,
     "unoccupied_housing": 1016,
@@ -1733,14 +1983,19 @@
         "avg_stay_hours": 11.9,
         "spend_per_person": 88000
       }
-    }
+    },
+    "extinction_index_2024": 0.1149,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 770,
+    "extinction_pop_65_plus": 7110,
+    "resident_pop_202611": 15940
   },
   "47770": {
     "adm_cd": "47770",
     "sido_name": "경상북도",
     "sigungu_name": "영덕군",
     "full_name": "경상북도 영덕군",
-    "extinction_index": 0.117,
+    "extinction_index": 0.0963,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17746,
     "unoccupied_housing": 2694,
@@ -1767,14 +2022,19 @@
         "avg_stay_hours": 11.5,
         "spend_per_person": 125000
       }
-    }
+    },
+    "extinction_index_2024": 0.117,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1446,
+    "extinction_pop_65_plus": 15014,
+    "resident_pop_202611": 32430
   },
   "47820": {
     "adm_cd": "47820",
     "sido_name": "경상북도",
     "sigungu_name": "청도군",
     "full_name": "경상북도 청도군",
-    "extinction_index": 0.1098,
+    "extinction_index": 0.0858,
     "extinction_class": "소멸고위험지역",
     "total_housing": 22015,
     "unoccupied_housing": 4409,
@@ -1801,14 +2061,19 @@
         "avg_stay_hours": 10.8,
         "spend_per_person": 95500
       }
-    }
+    },
+    "extinction_index_2024": 0.1098,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1644,
+    "extinction_pop_65_plus": 19152,
+    "resident_pop_202611": 39905
   },
   "47830": {
     "adm_cd": "47830",
     "sido_name": "경상북도",
     "sigungu_name": "고령군",
     "full_name": "경상북도 고령군",
-    "extinction_index": 0.1513,
+    "extinction_index": 0.1175,
     "extinction_class": "소멸고위험지역",
     "total_housing": 14582,
     "unoccupied_housing": 2026,
@@ -1835,14 +2100,19 @@
         "avg_stay_hours": 10.35,
         "spend_per_person": 125000
       }
-    }
+    },
+    "extinction_index_2024": 0.1513,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1453,
+    "extinction_pop_65_plus": 12369,
+    "resident_pop_202611": 29311
   },
   "47840": {
     "adm_cd": "47840",
     "sido_name": "경상북도",
     "sigungu_name": "성주군",
     "full_name": "경상북도 성주군",
-    "extinction_index": 0.143,
+    "extinction_index": 0.1039,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17741,
     "unoccupied_housing": 1801,
@@ -1869,14 +2139,19 @@
         "avg_stay_hours": 10.95,
         "spend_per_person": 119000
       }
-    }
+    },
+    "extinction_index_2024": 0.143,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1806,
+    "extinction_pop_65_plus": 17379,
+    "resident_pop_202611": 40109
   },
   "47920": {
     "adm_cd": "47920",
     "sido_name": "경상북도",
     "sigungu_name": "봉화군",
     "full_name": "경상북도 봉화군",
-    "extinction_index": 0.0984,
+    "extinction_index": 0.0795,
     "extinction_class": "소멸고위험지역",
     "total_housing": 15425,
     "unoccupied_housing": 2356,
@@ -1903,15 +2178,20 @@
         "avg_stay_hours": 12.3,
         "spend_per_person": 117500
       }
-    }
+    },
+    "extinction_index_2024": 0.0984,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1048,
+    "extinction_pop_65_plus": 13183,
+    "resident_pop_202611": 27986
   },
   "47930": {
     "adm_cd": "47930",
     "sido_name": "경상북도",
     "sigungu_name": "울진군",
     "full_name": "경상북도 울진군",
-    "extinction_index": 0.2134,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1938,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 25126,
     "unoccupied_housing": 5066,
     "unoccupied_rate": 20.16,
@@ -1937,15 +2217,20 @@
         "avg_stay_hours": 13.7,
         "spend_per_person": 126000
       }
-    }
+    },
+    "extinction_index_2024": 0.2134,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3123,
+    "extinction_pop_65_plus": 16112,
+    "resident_pop_202611": 46429
   },
   "47940": {
     "adm_cd": "47940",
     "sido_name": "경상북도",
     "sigungu_name": "울릉군",
     "full_name": "경상북도 울릉군",
-    "extinction_index": 0.2161,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1595,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 2983,
     "unoccupied_housing": 136,
     "unoccupied_rate": 4.56,
@@ -1971,7 +2256,12 @@
         "avg_stay_hours": 17.05,
         "spend_per_person": 156000
       }
-    }
+    },
+    "extinction_index_2024": 0.2161,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 467,
+    "extinction_pop_65_plus": 2927,
+    "resident_pop_202611": 8665
   },
   "48220": {
     "adm_cd": "48220",
@@ -1979,8 +2269,8 @@
     "sigungu_name": "통영시",
     "full_name": "경상남도 통영시",
     "designated_wave": "2026.10 신규",
-    "extinction_index": 0.298,
-    "extinction_class": "소멸위험진입지역",
+    "extinction_index": 0.2293,
+    "extinction_class": "소멸위험지역",
     "total_housing": 53470,
     "unoccupied_housing": 7678,
     "unoccupied_rate": 14.36,
@@ -2006,14 +2296,19 @@
         "avg_stay_hours": null,
         "spend_per_person": null
       }
-    }
+    },
+    "extinction_index_2024": 0.298,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 7669,
+    "extinction_pop_65_plus": 33445,
+    "resident_pop_202611": 115589
   },
   "48270": {
     "adm_cd": "48270",
     "sido_name": "경상남도",
     "sigungu_name": "밀양시",
     "full_name": "경상남도 밀양시",
-    "extinction_index": 0.1953,
+    "extinction_index": 0.153,
     "extinction_class": "소멸고위험지역",
     "total_housing": 50637,
     "unoccupied_housing": 7304,
@@ -2040,14 +2335,19 @@
         "avg_stay_hours": 11.5,
         "spend_per_person": 110500
       }
-    }
+    },
+    "extinction_index_2024": 0.1953,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 5724,
+    "extinction_pop_65_plus": 37402,
+    "resident_pop_202611": 97922
   },
   "48720": {
     "adm_cd": "48720",
     "sido_name": "경상남도",
     "sigungu_name": "의령군",
     "full_name": "경상남도 의령군",
-    "extinction_index": 0.1182,
+    "extinction_index": 0.0999,
     "extinction_class": "소멸고위험지역",
     "total_housing": 13412,
     "unoccupied_housing": 2264,
@@ -2074,14 +2374,19 @@
         "avg_stay_hours": 11.3,
         "spend_per_person": 99000
       }
-    }
+    },
+    "extinction_index_2024": 0.1182,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1130,
+    "extinction_pop_65_plus": 11310,
+    "resident_pop_202611": 24484
   },
   "48730": {
     "adm_cd": "48730",
     "sido_name": "경상남도",
     "sigungu_name": "함안군",
     "full_name": "경상남도 함안군",
-    "extinction_index": 0.1991,
+    "extinction_index": 0.147,
     "extinction_class": "소멸고위험지역",
     "total_housing": 27747,
     "unoccupied_housing": 3251,
@@ -2108,14 +2413,19 @@
         "avg_stay_hours": 10.5,
         "spend_per_person": 153500
       }
-    }
+    },
+    "extinction_index_2024": 0.1991,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2938,
+    "extinction_pop_65_plus": 19989,
+    "resident_pop_202611": 56351
   },
   "48740": {
     "adm_cd": "48740",
     "sido_name": "경상남도",
     "sigungu_name": "창녕군",
     "full_name": "경상남도 창녕군",
-    "extinction_index": 0.1434,
+    "extinction_index": 0.1093,
     "extinction_class": "소멸고위험지역",
     "total_housing": 28266,
     "unoccupied_housing": 4351,
@@ -2142,14 +2452,19 @@
         "avg_stay_hours": 11.3,
         "spend_per_person": 165500
       }
-    }
+    },
+    "extinction_index_2024": 0.1434,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2464,
+    "extinction_pop_65_plus": 22541,
+    "resident_pop_202611": 53955
   },
   "48820": {
     "adm_cd": "48820",
     "sido_name": "경상남도",
     "sigungu_name": "고성군",
     "full_name": "경상남도 고성군",
-    "extinction_index": 0.1422,
+    "extinction_index": 0.1092,
     "extinction_class": "소멸고위험지역",
     "total_housing": 24960,
     "unoccupied_housing": 4909,
@@ -2176,14 +2491,19 @@
         "avg_stay_hours": 11.25,
         "spend_per_person": 120000
       }
-    }
+    },
+    "extinction_index_2024": 0.1422,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2087,
+    "extinction_pop_65_plus": 19119,
+    "resident_pop_202611": 46582
   },
   "48840": {
     "adm_cd": "48840",
     "sido_name": "경상남도",
     "sigungu_name": "남해군",
     "full_name": "경상남도 남해군",
-    "extinction_index": 0.1099,
+    "extinction_index": 0.1028,
     "extinction_class": "소멸고위험지역",
     "total_housing": 23706,
     "unoccupied_housing": 5749,
@@ -2210,14 +2530,19 @@
         "avg_stay_hours": 11.85,
         "spend_per_person": 113000
       }
-    }
+    },
+    "extinction_index_2024": 0.1099,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1878,
+    "extinction_pop_65_plus": 18266,
+    "resident_pop_202611": 40933
   },
   "48850": {
     "adm_cd": "48850",
     "sido_name": "경상남도",
     "sigungu_name": "하동군",
     "full_name": "경상남도 하동군",
-    "extinction_index": 0.1195,
+    "extinction_index": 0.0931,
     "extinction_class": "소멸고위험지역",
     "total_housing": 20785,
     "unoccupied_housing": 3175,
@@ -2244,14 +2569,19 @@
         "avg_stay_hours": 11.65,
         "spend_per_person": 114000
       }
-    }
+    },
+    "extinction_index_2024": 0.1195,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1672,
+    "extinction_pop_65_plus": 17960,
+    "resident_pop_202611": 39470
   },
   "48860": {
     "adm_cd": "48860",
     "sido_name": "경상남도",
     "sigungu_name": "산청군",
     "full_name": "경상남도 산청군",
-    "extinction_index": 0.1145,
+    "extinction_index": 0.0918,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17724,
     "unoccupied_housing": 3241,
@@ -2278,14 +2608,19 @@
         "avg_stay_hours": 11.2,
         "spend_per_person": 118000
       }
-    }
+    },
+    "extinction_index_2024": 0.1145,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1407,
+    "extinction_pop_65_plus": 15327,
+    "resident_pop_202611": 32978
   },
   "48870": {
     "adm_cd": "48870",
     "sido_name": "경상남도",
     "sigungu_name": "함양군",
     "full_name": "경상남도 함양군",
-    "extinction_index": 0.1415,
+    "extinction_index": 0.1127,
     "extinction_class": "소멸고위험지역",
     "total_housing": 19324,
     "unoccupied_housing": 3620,
@@ -2312,15 +2647,20 @@
         "avg_stay_hours": 12.2,
         "spend_per_person": 108000
       }
-    }
+    },
+    "extinction_index_2024": 0.1415,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1686,
+    "extinction_pop_65_plus": 14956,
+    "resident_pop_202611": 34962
   },
   "48880": {
     "adm_cd": "48880",
     "sido_name": "경상남도",
     "sigungu_name": "거창군",
     "full_name": "경상남도 거창군",
-    "extinction_index": 0.2201,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1838,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 28424,
     "unoccupied_housing": 4397,
     "unoccupied_rate": 15.47,
@@ -2346,14 +2686,19 @@
         "avg_stay_hours": 12.65,
         "spend_per_person": 117500
       }
-    }
+    },
+    "extinction_index_2024": 0.2201,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3772,
+    "extinction_pop_65_plus": 20518,
+    "resident_pop_202611": 58548
   },
   "48890": {
     "adm_cd": "48890",
     "sido_name": "경상남도",
     "sigungu_name": "합천군",
     "full_name": "경상남도 합천군",
-    "extinction_index": 0.1014,
+    "extinction_index": 0.0784,
     "extinction_class": "소멸고위험지역",
     "total_housing": 23318,
     "unoccupied_housing": 4952,
@@ -2380,15 +2725,20 @@
         "avg_stay_hours": 11.5,
         "spend_per_person": 95000
       }
-    }
+    },
+    "extinction_index_2024": 0.1014,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1496,
+    "extinction_pop_65_plus": 19093,
+    "resident_pop_202611": 38549
   },
   "51190": {
     "adm_cd": "51190",
     "sido_name": "강원특별자치도",
     "sigungu_name": "태백시",
     "full_name": "강원특별자치도 태백시",
-    "extinction_index": 0.2147,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.179,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 21850,
     "unoccupied_housing": 4443,
     "unoccupied_rate": 20.33,
@@ -2414,14 +2764,19 @@
         "avg_stay_hours": 13.6,
         "spend_per_person": 153000
       }
-    }
+    },
+    "extinction_index_2024": 0.2147,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2235,
+    "extinction_pop_65_plus": 12489,
+    "resident_pop_202611": 36561
   },
   "51230": {
     "adm_cd": "51230",
     "sido_name": "강원특별자치도",
     "sigungu_name": "삼척시",
     "full_name": "강원특별자치도 삼척시",
-    "extinction_index": 0.2734,
+    "extinction_index": 0.2201,
     "extinction_class": "소멸위험지역",
     "total_housing": 32038,
     "unoccupied_housing": 5629,
@@ -2448,15 +2803,20 @@
         "avg_stay_hours": 12.55,
         "spend_per_person": 117000
       }
-    }
+    },
+    "extinction_index_2024": 0.2734,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4455,
+    "extinction_pop_65_plus": 20238,
+    "resident_pop_202611": 59909
   },
   "51720": {
     "adm_cd": "51720",
     "sido_name": "강원특별자치도",
     "sigungu_name": "홍천군",
     "full_name": "강원특별자치도 홍천군",
-    "extinction_index": 0.2179,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1678,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 32648,
     "unoccupied_housing": 4935,
     "unoccupied_rate": 15.12,
@@ -2482,14 +2842,19 @@
         "avg_stay_hours": 13.1,
         "spend_per_person": 134000
       }
-    }
+    },
+    "extinction_index_2024": 0.2179,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4131,
+    "extinction_pop_65_plus": 24620,
+    "resident_pop_202611": 65632
   },
   "51730": {
     "adm_cd": "51730",
     "sido_name": "강원특별자치도",
     "sigungu_name": "횡성군",
     "full_name": "강원특별자치도 횡성군",
-    "extinction_index": 0.1669,
+    "extinction_index": 0.1273,
     "extinction_class": "소멸고위험지역",
     "total_housing": 22286,
     "unoccupied_housing": 3230,
@@ -2516,14 +2881,19 @@
         "avg_stay_hours": 11.7,
         "spend_per_person": 146000
       }
-    }
+    },
+    "extinction_index_2024": 0.1669,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2380,
+    "extinction_pop_65_plus": 18693,
+    "resident_pop_202611": 45327
   },
   "51750": {
     "adm_cd": "51750",
     "sido_name": "강원특별자치도",
     "sigungu_name": "영월군",
     "full_name": "강원특별자치도 영월군",
-    "extinction_index": 0.1758,
+    "extinction_index": 0.1354,
     "extinction_class": "소멸고위험지역",
     "total_housing": 18622,
     "unoccupied_housing": 2443,
@@ -2550,14 +2920,19 @@
         "avg_stay_hours": 12.05,
         "spend_per_person": 101500
       }
-    }
+    },
+    "extinction_index_2024": 0.1758,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1918,
+    "extinction_pop_65_plus": 14162,
+    "resident_pop_202611": 35438
   },
   "51760": {
     "adm_cd": "51760",
     "sido_name": "강원특별자치도",
     "sigungu_name": "평창군",
     "full_name": "강원특별자치도 평창군",
-    "extinction_index": 0.1717,
+    "extinction_index": 0.136,
     "extinction_class": "소멸고위험지역",
     "total_housing": 23549,
     "unoccupied_housing": 6350,
@@ -2584,14 +2959,19 @@
         "avg_stay_hours": 13.15,
         "spend_per_person": 128500
       }
-    }
+    },
+    "extinction_index_2024": 0.1717,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2122,
+    "extinction_pop_65_plus": 15605,
+    "resident_pop_202611": 39766
   },
   "51770": {
     "adm_cd": "51770",
     "sido_name": "강원특별자치도",
     "sigungu_name": "정선군",
     "full_name": "강원특별자치도 정선군",
-    "extinction_index": 0.1668,
+    "extinction_index": 0.1529,
     "extinction_class": "소멸고위험지역",
     "total_housing": 17651,
     "unoccupied_housing": 2632,
@@ -2618,14 +2998,19 @@
         "avg_stay_hours": 12.55,
         "spend_per_person": 98500
       }
-    }
+    },
+    "extinction_index_2024": 0.1668,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2012,
+    "extinction_pop_65_plus": 13163,
+    "resident_pop_202611": 35143
   },
   "51780": {
     "adm_cd": "51780",
     "sido_name": "강원특별자치도",
     "sigungu_name": "철원군",
     "full_name": "강원특별자치도 철원군",
-    "extinction_index": 0.3052,
+    "extinction_index": 0.2592,
     "extinction_class": "소멸위험지역",
     "total_housing": 17386,
     "unoccupied_housing": 1717,
@@ -2652,14 +3037,19 @@
         "avg_stay_hours": 14.75,
         "spend_per_person": 110000
       }
-    }
+    },
+    "extinction_index_2024": 0.3052,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 3209,
+    "extinction_pop_65_plus": 12379,
+    "resident_pop_202611": 39514
   },
   "51790": {
     "adm_cd": "51790",
     "sido_name": "강원특별자치도",
     "sigungu_name": "화천군",
     "full_name": "강원특별자치도 화천군",
-    "extinction_index": 0.318,
+    "extinction_index": 0.2784,
     "extinction_class": "소멸위험지역",
     "total_housing": 10102,
     "unoccupied_housing": 934,
@@ -2686,14 +3076,19 @@
         "avg_stay_hours": 14.5,
         "spend_per_person": 93500
       }
-    }
+    },
+    "extinction_index_2024": 0.318,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1979,
+    "extinction_pop_65_plus": 7108,
+    "resident_pop_202611": 23176
   },
   "51800": {
     "adm_cd": "51800",
     "sido_name": "강원특별자치도",
     "sigungu_name": "양구군",
     "full_name": "강원특별자치도 양구군",
-    "extinction_index": 0.3415,
+    "extinction_index": 0.281,
     "extinction_class": "소멸위험지역",
     "total_housing": 8457,
     "unoccupied_housing": 553,
@@ -2720,15 +3115,20 @@
         "avg_stay_hours": 15.45,
         "spend_per_person": 107000
       }
-    }
+    },
+    "extinction_index_2024": 0.3415,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1676,
+    "extinction_pop_65_plus": 5964,
+    "resident_pop_202611": 20377
   },
   "51820": {
     "adm_cd": "51820",
     "sido_name": "강원특별자치도",
     "sigungu_name": "고성군",
     "full_name": "강원특별자치도 고성군",
-    "extinction_index": 0.2214,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1898,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 13573,
     "unoccupied_housing": 2459,
     "unoccupied_rate": 18.12,
@@ -2754,14 +3154,19 @@
         "avg_stay_hours": 12.65,
         "spend_per_person": 99000
       }
-    }
+    },
+    "extinction_index_2024": 0.2214,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1880,
+    "extinction_pop_65_plus": 9904,
+    "resident_pop_202611": 27270
   },
   "51830": {
     "adm_cd": "51830",
     "sido_name": "강원특별자치도",
     "sigungu_name": "양양군",
     "full_name": "강원특별자치도 양양군",
-    "extinction_index": 0.1808,
+    "extinction_index": 0.1569,
     "extinction_class": "소멸고위험지역",
     "total_housing": 14990,
     "unoccupied_housing": 3405,
@@ -2788,14 +3193,19 @@
         "avg_stay_hours": 12.05,
         "spend_per_person": 103000
       }
-    }
+    },
+    "extinction_index_2024": 0.1808,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1636,
+    "extinction_pop_65_plus": 10425,
+    "resident_pop_202611": 27290
   },
   "52180": {
     "adm_cd": "52180",
     "sido_name": "전북특별자치도",
     "sigungu_name": "정읍시",
     "full_name": "전북특별자치도 정읍시",
-    "extinction_index": 0.2368,
+    "extinction_index": 0.2063,
     "extinction_class": "소멸위험지역",
     "total_housing": 48554,
     "unoccupied_housing": 6739,
@@ -2822,15 +3232,20 @@
         "avg_stay_hours": 12.35,
         "spend_per_person": 160000
       }
-    }
+    },
+    "extinction_index_2024": 0.2368,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 7131,
+    "extinction_pop_65_plus": 34568,
+    "resident_pop_202611": 100322
   },
   "52190": {
     "adm_cd": "52190",
     "sido_name": "전북특별자치도",
     "sigungu_name": "남원시",
     "full_name": "전북특별자치도 남원시",
-    "extinction_index": 0.2215,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.1841,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 36276,
     "unoccupied_housing": 4886,
     "unoccupied_rate": 13.47,
@@ -2856,15 +3271,20 @@
         "avg_stay_hours": 12.05,
         "spend_per_person": 130000
       }
-    }
+    },
+    "extinction_index_2024": 0.2215,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 4835,
+    "extinction_pop_65_plus": 26270,
+    "resident_pop_202611": 73169
   },
   "52210": {
     "adm_cd": "52210",
     "sido_name": "전북특별자치도",
     "sigungu_name": "김제시",
     "full_name": "전북특별자치도 김제시",
-    "extinction_index": 0.2109,
-    "extinction_class": "소멸위험지역",
+    "extinction_index": 0.197,
+    "extinction_class": "소멸고위험지역",
     "total_housing": 40007,
     "unoccupied_housing": 5885,
     "unoccupied_rate": 14.71,
@@ -2890,14 +3310,19 @@
         "avg_stay_hours": 10.8,
         "spend_per_person": 170500
       }
-    }
+    },
+    "extinction_index_2024": 0.2109,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 5948,
+    "extinction_pop_65_plus": 30190,
+    "resident_pop_202611": 81205
   },
   "52720": {
     "adm_cd": "52720",
     "sido_name": "전북특별자치도",
     "sigungu_name": "진안군",
     "full_name": "전북특별자치도 진안군",
-    "extinction_index": 0.1466,
+    "extinction_index": 0.1358,
     "extinction_class": "소멸고위험지역",
     "total_housing": 11113,
     "unoccupied_housing": 1102,
@@ -2924,14 +3349,19 @@
         "avg_stay_hours": 10.75,
         "spend_per_person": 79500
       }
-    }
+    },
+    "extinction_index_2024": 0.1466,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1455,
+    "extinction_pop_65_plus": 10712,
+    "resident_pop_202611": 25116
   },
   "52730": {
     "adm_cd": "52730",
     "sido_name": "전북특별자치도",
     "sigungu_name": "무주군",
     "full_name": "전북특별자치도 무주군",
-    "extinction_index": 0.1515,
+    "extinction_index": 0.1473,
     "extinction_class": "소멸고위험지역",
     "total_housing": 11344,
     "unoccupied_housing": 1512,
@@ -2958,14 +3388,19 @@
         "avg_stay_hours": 12.3,
         "spend_per_person": 97000
       }
-    }
+    },
+    "extinction_index_2024": 0.1515,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1396,
+    "extinction_pop_65_plus": 9479,
+    "resident_pop_202611": 23516
   },
   "52740": {
     "adm_cd": "52740",
     "sido_name": "전북특별자치도",
     "sigungu_name": "장수군",
     "full_name": "전북특별자치도 장수군",
-    "extinction_index": 0.1406,
+    "extinction_index": 0.136,
     "extinction_class": "소멸고위험지역",
     "total_housing": 9771,
     "unoccupied_housing": 1078,
@@ -2992,14 +3427,19 @@
         "avg_stay_hours": 12.05,
         "spend_per_person": 106500
       }
-    }
+    },
+    "extinction_index_2024": 0.1406,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1203,
+    "extinction_pop_65_plus": 8848,
+    "resident_pop_202611": 21193
   },
   "52750": {
     "adm_cd": "52750",
     "sido_name": "전북특별자치도",
     "sigungu_name": "임실군",
     "full_name": "전북특별자치도 임실군",
-    "extinction_index": 0.1391,
+    "extinction_index": 0.1196,
     "extinction_class": "소멸고위험지역",
     "total_housing": 12768,
     "unoccupied_housing": 2180,
@@ -3026,14 +3466,19 @@
         "avg_stay_hours": 10.2,
         "spend_per_person": 93500
       }
-    }
+    },
+    "extinction_index_2024": 0.1391,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1346,
+    "extinction_pop_65_plus": 11257,
+    "resident_pop_202611": 25378
   },
   "52770": {
     "adm_cd": "52770",
     "sido_name": "전북특별자치도",
     "sigungu_name": "순창군",
     "full_name": "전북특별자치도 순창군",
-    "extinction_index": 0.1724,
+    "extinction_index": 0.1574,
     "extinction_class": "소멸고위험지역",
     "total_housing": 13201,
     "unoccupied_housing": 2016,
@@ -3060,14 +3505,19 @@
         "avg_stay_hours": 10.75,
         "spend_per_person": 80000
       }
-    }
+    },
+    "extinction_index_2024": 0.1724,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 1716,
+    "extinction_pop_65_plus": 10905,
+    "resident_pop_202611": 27652
   },
   "52790": {
     "adm_cd": "52790",
     "sido_name": "전북특별자치도",
     "sigungu_name": "고창군",
     "full_name": "전북특별자치도 고창군",
-    "extinction_index": 0.1491,
+    "extinction_index": 0.1276,
     "extinction_class": "소멸고위험지역",
     "total_housing": 26045,
     "unoccupied_housing": 4029,
@@ -3094,14 +3544,19 @@
         "avg_stay_hours": 11.5,
         "spend_per_person": 119000
       }
-    }
+    },
+    "extinction_index_2024": 0.1491,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2683,
+    "extinction_pop_65_plus": 21027,
+    "resident_pop_202611": 49941
   },
   "52800": {
     "adm_cd": "52800",
     "sido_name": "전북특별자치도",
     "sigungu_name": "부안군",
     "full_name": "전북특별자치도 부안군",
-    "extinction_index": 0.1569,
+    "extinction_index": 0.1303,
     "extinction_class": "소멸고위험지역",
     "total_housing": 24399,
     "unoccupied_housing": 4088,
@@ -3128,6 +3583,11 @@
         "avg_stay_hours": 11.45,
         "spend_per_person": 99000
       }
-    }
+    },
+    "extinction_index_2024": 0.1569,
+    "extinction_period": "2026.11",
+    "extinction_fem_20_39": 2532,
+    "extinction_pop_65_plus": 19431,
+    "resident_pop_202611": 46856
   }
 }

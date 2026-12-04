@@ -14,14 +14,14 @@
     if (!selectEl) return;
     selectEl.innerHTML = '';
     if (includeEmpty) selectEl.append(new Option('선택 안 함', ''));
-    const pilotCodes = ['43800', '46770', '47730'];
+    const pilotCodes = ['43800', '46770', '47730', '46820', '48840', '46890', '46810', '47820', '47770', '51230'];
     const newCodes = ['26410', '41250', '48220'];
     const pilots = pilotCodes.map(c => regions[c]).filter(Boolean);
     const newlyAdded = newCodes.map(c => regions[c]).filter(Boolean);
     const others = Object.values(regions).filter(r => !pilotCodes.includes(r.adm_cd) && !newCodes.includes(r.adm_cd))
       .sort((a, b) => a.full_name.localeCompare(b.full_name, 'ko'));
     for (const [label, items] of [
-      ['시범 거점 3개 지역', pilots],
+      ['시범 거점 10개 지역', pilots],
       ['2026.10 신규 지정 (3곳)', newlyAdded],
       [`그 외 인구감소지역 (${others.length}곳)`, others]
     ]) {
@@ -219,10 +219,10 @@
       }
       el('selSpend').textContent = Number.isFinite(lp?.spend_per_person) ? LP.fmtWonAsMan(lp.spend_per_person, 2) : '집계 예정';
       el('selStayHours').textContent = Number.isFinite(lp?.avg_stay_hours)
-        ? `월간 1인당 카드소비 · 평균 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간`
+        ? `체류인구 1인당 월 카드사용액(통근·당일 포함) · 평균 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간`
         : '2026.10 신규지정 · 차기 생활인구 공표 반영 예정';
 
-      const isPilot = ['43800', '46770', '47730'].includes(r.adm_cd);
+      const isPilot = ['43800', '46770', '47730', '46820', '48840', '46890', '46810', '47820', '47770', '51230'].includes(r.adm_cd);
       el('pilotBadgeNote').innerHTML =
         `<strong>유형 진단 [${LP.escapeHtml(diag.typeLabel)}]:</strong> ${LP.escapeHtml(diag.recommendedText)}<br>` +
         `<span style="color:#5c634d;font-size:12.4px;">${LP.escapeHtml(diag.reason)}${isPilot ? ' (2단계 시범 거점 포함)' : ''}</span>`;
@@ -436,9 +436,9 @@
   /* ==================== 2. 거점·사례 (solution.html) ==================== */
   async function initSolutionPage() {
     LP.initChrome(false);
-    let pilotData = {}, publicCases = {}, regions = {};
+    let pilotData = {}, publicCases = {}, regions = {}, vacantGrades = {};
     let activeCode = '43800', activeChartMode = 'visits', activeBenchFilter = 'ALL', showAllPilots = false;
-    const PILOT_CODES = ['43800', '46770', '47730'];
+    const PILOT_CODES = ['43800', '46770', '47730', '46820', '48840', '46890', '46810', '47820', '47770', '51230'];
 
     function renderDiagnosisCard(code) {
       const reg = regions[code], rows = pilotData[code] || [];
@@ -478,12 +478,80 @@
       el('pKpiSpend').textContent = LP.fmtMoney(totalSpendMan);
 
       const reg = regions[code];
-      el('pilotRegionHeading').textContent = `${reg ? reg.full_name : rows[0].region} · 12개월 기저 수요 추이 (2025.11~2026.10)`;
+      const periodStr = rows[0]?.period_label || '2025.11~2026.10';
+      const eff = vacantGrades?.pilot_effects?.[code];
+      const vg = vacantGrades?.regions?.[code];
+      el('pilotRegionHeading').textContent = `${reg ? reg.full_name : rows[0].region} · 시범 사업 성과 및 효과 분석`;
+
+      if (eff && el('pilotEffectBanner')) {
+        const scnMap = { stay: 'A', youth: 'B', culture: 'B', settle: 'C' };
+        const scn = LP.DEFAULT_SCENARIOS[scnMap[eff.scenario_key] || eff.scenario_key] || LP.DEFAULT_SCENARIOS.A;
+        const units = eff.units || 10;
+        const spendPerVisit = (reg?.living_pop?.spend_per_person ? Math.round(reg.living_pop.spend_per_person / 10000 * 10) / 10 : 12.1);
+        const calcImpact = (occPct) => {
+          const r = occPct / 100;
+          const annualVisits = Math.round(units * scn.monthlyVisitorsPerUnit * r) * 12;
+          const resGain = Math.round(units * scn.residentGainPerUnit * r);
+          const annualSpendMan = Math.round(annualVisits * spendPerVisit * scn.spendMultiplier);
+          return { annualVisits, resGain, annualSpendMan };
+        };
+        const low = calcImpact(45), base = calcImpact(55), high = calcImpact(65);
+
+        el('pilotEffectBanner').innerHTML =
+          `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">` +
+          `<span class="badge badge-accent">${LP.escapeHtml(eff.stage)}</span>` +
+          `<strong style="font-size:14.5px;color:#252c1b;">${LP.escapeHtml(eff.project_title)}</strong>` +
+          `<span class="badge badge-earth">${LP.escapeHtml(scn.name)} 모델</span></div>` +
+          `<div style="color:#252c1b;margin-bottom:4px;"><strong>[검증 성과·효과]</strong> ${LP.escapeHtml(eff.verified_effect)}</div>` +
+          `<div style="color:#5c634d;font-size:12.6px;"><strong>운영·추진체계:</strong> ${LP.escapeHtml(eff.operator)} · <strong>원문 근거:</strong> ${LP.escapeHtml(eff.notice_ref)}</div>`;
+
+        el('eKpiScale').textContent = `${units}호 전환 기준`;
+        el('eKpiScaleSub').textContent = eff.units_label;
+        el('eKpiBudget').textContent = eff.budget_label.split('(')[0].trim();
+        el('eKpiBudgetSub').textContent = eff.budget_label;
+        el('eKpiStayGain').textContent = `연 ${LP.fmt(base.annualVisits)}회`;
+        el('eKpiStayGainSub').textContent = `보수(45%) ${LP.fmt(low.annualVisits)} ~ 낙관(65%) ${LP.fmt(high.annualVisits)}회`;
+        el('eKpiSpendGain').textContent = LP.fmtMoney(base.annualSpendMan);
+        el('eKpiSpendGainSub').textContent = `신규 정착 추정 ${base.resGain}명 (${low.resGain}~${high.resGain}명)`;
+
+        // Render Left Impact Chart: Sensitivity Band for this pilot project's actual scale
+        CH.renderHorizontalBarChart(el('pilotImpactChart'), {
+          title: `${reg?.sigungu_name || eff.name} 시범사업(${units}호) 가동률별 연간 소비효과 [추정]`,
+          labels: ['보수적 (45%)', '기준 (55%)', '낙관적 (65%)'],
+          values: [low.annualSpendMan, base.annualSpendMan, high.annualSpendMan],
+          unit: '만 원'
+        });
+
+        // Render Right Chart: Verified Vacant Grade Structure (if available) or Key Mechanism Comparison
+        if (vg && (vg.g1 != null || vg.usable_total != null)) {
+          const gLabels = vg.g1 != null
+            ? (vg.g4 != null ? ['1등급(활용)', '2등급(활용)', '3등급(정비)', '4등급(철거)'] : ['1등급(활용)', '2등급(관리)', '3등급(철거)'])
+            : ['활용형(일반빈집)', '철거형(특정빈집)'];
+          const gVals = vg.g1 != null
+            ? (vg.g4 != null ? [vg.g1, vg.g2, vg.g3, vg.g4] : [vg.g1, vg.g2, vg.g3])
+            : [vg.usable_total, vg.demolish_total];
+          CH.renderHorizontalBarChart(el('pilotGradeOrSectorChart'), {
+            title: `${reg?.sigungu_name || eff.name} 실태조사 빈집 등급 분포 (${LP.fmt(vg.survey_total)}호) [공식]`,
+            labels: gLabels,
+            values: gVals,
+            unit: '호'
+          });
+        } else {
+          CH.renderHorizontalBarChart(el('pilotGradeOrSectorChart'), {
+            title: `${reg?.sigungu_name || eff.name} 가동률별 연간 체류유입 추정 [추정]`,
+            labels: ['보수적 (45%)', '기준 (55%)', '낙관적 (65%)'],
+            values: [low.annualVisits, base.annualVisits, high.annualVisits],
+            unit: '회'
+          });
+        }
+      }
+
       if (el('causalityGuardBox')) {
-        const yoyStr = yoyPct !== null ? `${yoyPct >= 0 ? '+' : ''}${LP.fmtDec(yoyPct, 2)}%` : '—';
+        const bm = vacantGrades?.benchmark_highlight;
         el('causalityGuardBox').innerHTML =
-          `<strong>[인과 검증 가이드]</strong> 12개월 방문(${LP.fmt(totalVisits)}회, 전년 대비 <strong>${yoyStr}</strong>)과 소비(${LP.fmtMoney(totalSpendMan)})는 군 전체 거시 지표입니다. ` +
-          `착수 후에는 <strong>시설 예약·전입 기록(미시 지표)</strong>과 <strong>비사업 대조군 비교(이중차분법)</strong>로 순수 효과를 검증해야 합니다.`;
+          `<strong>[핵심 작동 메커니즘]</strong> ${LP.escapeHtml(eff?.key_mechanism || '빈집 재생 기반 체류·정주 전환')} ` +
+          (bm ? `<br><span style="color:#5c634d;font-size:12.4px;"><strong>국내 공식 성과 벤치마크 (${LP.escapeHtml(bm.region)}):</strong> ${LP.escapeHtml(bm.operator)} → <strong>${LP.escapeHtml(bm.result)}</strong></span>` : '') +
+          `<br><span style="color:#786853;font-size:12.2px;">※ 추정 효과는 해당 사업 전환 규모에 Local Pivot 공통 가정(가동률 45~65%)을 대입한 사전검토치이며, 아래 접힘 메뉴의 군 전체 12개월 거시 수요(${periodStr})와 분리하여 해석해야 합니다.</span>`;
       }
     }
 
@@ -522,8 +590,8 @@
       el('pilotFactCards').innerHTML = codesToShow.map(cd => {
         const cost = publicCases.pilot_conversion_costs.find(x => x.region_code === cd);
         const cand = publicCases.pilot_candidate_housing.find(x => x.region_code === cd);
-        if (!cost || !cand) return '';
-        return `
+        if (cost && cand) {
+          return `
           <div class="grid-2" style="margin-bottom:${showAllPilots ? '16px' : '0'};">
             <div class="info-card">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -549,6 +617,40 @@
                 <li class="kv-item"><span class="kv-key">기준·등급</span>${LP.escapeHtml(cand.base_and_grade)}</li>
                 <li class="kv-item"><span class="kv-key warn">개보수·동의</span>${LP.escapeHtml(cand.repair_and_consent)}</li>
                 <li class="kv-item"><span class="kv-key">협약·선정</span>${LP.escapeHtml(cand.agreement_and_selection)}</li>
+              </ul>
+            </div>
+          </div>`;
+        }
+        const vg = vacantGrades?.regions?.[cd];
+        if (!vg) return '';
+        const gradeText = vg.g1 != null
+          ? `1등급 ${LP.fmt(vg.g1)} · 2등급 ${LP.fmt(vg.g2)} · 3등급 ${LP.fmt(vg.g3)}${vg.g4 != null ? ` · 4등급 ${LP.fmt(vg.g4)}` : ''}`
+          : (vg.usable_total != null ? `활용형(1~2등급 대응) ${LP.fmt(vg.usable_total)}호 · 철거형 ${LP.fmt(vg.demolish_total)}호` : '세부 등급 원문 미공개 (임의 추정 배제)');
+        return `
+          <div class="grid-2" style="margin-bottom:${showAllPilots ? '16px' : '0'};">
+            <div class="info-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-accent">${LP.escapeHtml(vg.name)} · 빈집 등급 실측</span>
+                <span class="badge badge-earth">${LP.escapeHtml(vg.grade_system)}</span>
+              </div>
+              <div style="font-weight:800;font-size:15px;">${LP.escapeHtml(vg.program)}</div>
+              <div class="big-figure">${vg.usable_total != null ? `활용가능 ${LP.fmt(vg.usable_total)}호` : `빈집애 ${LP.fmt(vg.binzibe_total)}호`}</div>
+              <ul class="kv-list">
+                <li class="kv-item"><span class="kv-key">실태조사</span>${vg.survey_total != null ? `${LP.fmt(vg.survey_total)}호 (${LP.escapeHtml(vg.survey_period)})` : `원문 미공개 (${LP.escapeHtml(vg.survey_period)})`}</li>
+                <li class="kv-item"><span class="kv-key">등급 내역</span>${LP.escapeHtml(gradeText)}</li>
+                <li class="kv-item"><span class="kv-key">빈집애(25년)</span>${LP.fmt(vg.binzibe_total)}호 (binzibe.kr 직접조회)</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span class="badge badge-accent">${LP.escapeHtml(vg.name)} · 우선정비구역</span>
+                <span class="badge badge-warn">${LP.escapeHtml(vg.notice_status)}</span>
+              </div>
+              <div style="font-weight:800;font-size:15px;">시범지구 및 원천 검증 근거</div>
+              <div class="big-figure" style="font-size:1.15rem;">${vg.demolish_total != null ? `정비·철거 ${LP.fmt(vg.demolish_total)}호` : '세부 정비량 미공개'}</div>
+              <ul class="kv-list">
+                <li class="kv-item"><span class="kv-key">구역·지구</span>${LP.escapeHtml(vg.zone_summary)}</li>
+                <li class="kv-item"><span class="kv-key">원천 파일</span>${LP.escapeHtml((vg.source_files || []).join(', '))}</li>
               </ul>
             </div>
           </div>`;
@@ -599,12 +701,13 @@
     }
 
     try {
-      const [pData, cData, rData] = await Promise.all([
+      const [pData, cData, rData, vData] = await Promise.all([
         LP.fetchCachedJSON('data/pilot_3regions_monthly.json'),
         LP.fetchCachedJSON('data/public_cases.json'),
-        LP.fetchCachedJSON('data/regions_89_master.json')
+        LP.fetchCachedJSON('data/regions_89_master.json'),
+        LP.fetchCachedJSON('data/pilot_vacant_grades.json').catch(() => ({}))
       ]);
-      pilotData = pData; publicCases = cData; regions = rData;
+      pilotData = pData; publicCases = cData; regions = rData; vacantGrades = vData;
       document.querySelectorAll('.pilot-tab-btn').forEach(b => b.addEventListener('click', () => selectPilot(b.dataset.code)));
       document.querySelectorAll('.chart-mode-btn').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('.chart-mode-btn').forEach(x => x.classList.remove('active'));
@@ -617,7 +720,7 @@
       el('toggleAllPilotsBtn').addEventListener('click', e => {
         showAllPilots = !showAllPilots;
         e.target.classList.toggle('active', showAllPilots);
-        e.target.textContent = showAllPilots ? '선택 거점만 보기' : '3개 지역 전체 비교';
+        e.target.textContent = showAllPilots ? '선택 거점만 보기' : '시범 10개 지역 전체 비교';
         renderPilotFactCards();
       });
       window.addEventListener('lp:unit-change', () => { renderPilotSummary(activeCode); renderCharts(activeCode); });
@@ -822,8 +925,8 @@
         ? `월간 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}`
         : '2026.10 신규지정 (생활인구 집계 예정)';
       el('simDiagBanner').innerHTML =
-        `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 우선 후보: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · ${spendPart})<br>` +
-        `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} 전국 공통 가정 모델 기준입니다. 지역 실측은 아래 CSV 업로드나 고급 설정에서 조정하세요.</span>`;
+        `${LP.certBadge('official')} <strong>${LP.escapeHtml(region.full_name)}</strong> (${LP.escapeHtml(diag.typeLabel)} · 기저 수요 1차 추천: <strong>${LP.escapeHtml(diag.recommendedText)}</strong> · ${spendPart})<br>` +
+        `<span style="color:#5c634d;font-size:12.5px;">${LP.certBadge('assumed')} 기저 수요 기반 1차 추천과 현재 예산·단가 기준 시뮬레이션 효율은 3-2단계 표에서 병렬 검증됩니다.</span>`;
       ['A', 'B', 'C'].forEach(k => { if (el(`altRecBadge${k}`)) el(`altRecBadge${k}`).style.display = k === diag.recommendedKey ? 'inline-block' : 'none'; });
 
       const showErr = msg => { el('simErrorBox').style.display = 'block'; el('simErrorBox').textContent = msg; };
@@ -892,20 +995,58 @@
       el('resEfficiency').textContent = '체류 관련 소비 추정 (순증 소비·투자수익률 아님)';
 
       el('compareModeBadge').textContent = costMode === 'budget' ? `동일 예산(${LP.fmtMoney(budgetMan)}) 기준` : `동일 규모(${LP.fmt(rawUnits)}호) 기준`;
-      el('compareAllBody').innerHTML = ['A', 'B', 'C'].map(k => {
+      const compList = ['A', 'B', 'C'].map(k => {
         const p = scenarios[k], c = computeUnits(p, costMode, rawUnits, budgetMan, custom, capEnabled);
         const u = c.valid ? c.units : 0, initM = u * p.initCostMan, opM = u * p.opCostMan, fiveM = initM + opM * 5;
         const mid = LP.estimateRows(p, u, occRate, perVisitSpendMan)[1];
-        return `<tr class="${k === activeKey ? 'row-highlight' : ''}">
-          <td><strong>${LP.escapeHtml(p.short)}</strong> <span class="badge badge-earth">${LP.escapeHtml(p.focusTag || '')}</span> ${k === diag.recommendedKey ? '<span class="badge badge-accent">우선 후보</span>' : ''}<br><small style="color:#5c634d;">초기 ${LP.fmtMoney(p.initCostMan)} · 연운영 ${LP.fmtMoney(p.opCostMan)}</small></td>
-          <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">잔액 ${LP.fmtMoney(c.budgetRemainderMan)}</small>` : ''}</td>
+        const execPct = (costMode === 'budget' && budgetMan > 0) ? Math.round((initM / budgetMan) * 100) : 100;
+        const perEokVisits = initM > 0 ? Math.round(mid.visits / (initM / 10000)) : 0;
+        const perEokSpend = initM > 0 ? Math.round(mid.spendMan / (initM / 10000)) : 0;
+        return { k, p, c, u, initM, opM, fiveM, mid, execPct, perEokVisits, perEokSpend };
+      });
+
+      // Dynamic trade-off summary & Pareto dominance check
+      const bestSpend = [...compList].sort((a, b) => b.mid.spendMan - a.mid.spendMan)[0];
+      const bestEff = [...compList].sort((a, b) => b.perEokSpend - a.perEokSpend)[0];
+      const bestSettle = [...compList].sort((a, b) => b.mid.settlers - a.mid.settlers)[0];
+      if (el('compareSummaryBox')) {
+        el('compareSummaryBox').innerHTML =
+          `<strong>[현재 예산·가정 시뮬레이션 우위 요약]</strong> ` +
+          `체류소비 최다: <strong>${LP.escapeHtml(bestSpend.p.short)}</strong> (${LP.fmtMoney(bestSpend.mid.spendMan)}) · ` +
+          `초기비 1억당 소비효율 1위: <strong>${LP.escapeHtml(bestEff.p.short)}</strong> (${LP.fmtMoney(bestEff.perEokSpend)}/억) · ` +
+          `신규 정착 최다: <strong>${LP.escapeHtml(bestSettle.p.short)}</strong> (+${LP.fmt(bestSettle.mid.settlers)}명)<br>` +
+          `<span style="color:#5c634d;font-size:12.2px;">※ 기저 수요 1차 추천(<strong>${LP.escapeHtml(scenarios[diag.recommendedKey]?.short || diag.recommendedKey)}</strong>)은 지역 체류·소멸 지표 기반이며, 실제 사업 선택 시 아래 투입 1억당 효율과 정착·소비 트레이드오프를 함께 검토하세요.</span>`;
+      }
+
+      const recItem = compList.find(x => x.k === diag.recommendedKey);
+      const dominators = recItem ? compList.filter(o =>
+        o.k !== recItem.k && o.u > 0 &&
+        o.initM <= recItem.initM && o.fiveM <= recItem.fiveM &&
+        o.mid.visits >= recItem.mid.visits && o.mid.spendMan >= recItem.mid.spendMan && o.mid.settlers >= recItem.mid.settlers &&
+        (o.initM < recItem.initM || o.fiveM < recItem.fiveM || o.mid.visits > recItem.mid.visits || o.mid.spendMan > recItem.mid.spendMan || o.mid.settlers > recItem.mid.settlers)
+      ) : [];
+      if (el('paretoWarnBox')) {
+        if (dominators.length) {
+          el('paretoWarnBox').style.display = 'block';
+          el('paretoWarnBox').innerHTML =
+            `<strong>[파레토 열위 재검토 알림]</strong> 현재 입력된 단가·가정에서는 기저 수요 1차 추천(<strong>${LP.escapeHtml(recItem.p.short)}</strong>)보다 ` +
+            `<strong>${dominators.map(d => LP.escapeHtml(d.p.short)).join(', ')}</strong>이(가) 더 적거나 같은 비용으로 동등 이상의 체류·소비·정착 효과를 냅니다. 단가·소비승수 또는 대안 선택을 재검토하세요.`;
+        } else {
+          el('paretoWarnBox').style.display = 'none';
+        }
+      }
+
+      el('compareAllBody').innerHTML = compList.map(({ k, p, c, u, initM, opM, fiveM, mid, execPct, perEokVisits, perEokSpend }) => `
+        <tr class="${k === activeKey ? 'row-highlight' : ''}">
+          <td><strong>${LP.escapeHtml(p.short)}</strong> <span class="badge badge-earth">${LP.escapeHtml(p.focusTag || '')}</span> ${k === diag.recommendedKey ? '<span class="badge badge-accent">1차 추천</span>' : ''}<br><small style="color:#5c634d;">초기 ${LP.fmtMoney(p.initCostMan)} · 연운영 ${LP.fmtMoney(p.opCostMan)} · 승수 ${p.spendMultiplier.toFixed(2)}배</small></td>
+          <td class="num">${LP.fmt(u)}호${costMode === 'budget' ? `<br><small style="color:#5c634d;">집행 ${execPct}% · 잔액 ${LP.fmtMoney(c.budgetRemainderMan)}</small>` : ''}</td>
           <td class="num">${LP.fmtMoney(initM)}<br><small style="color:#5c634d;">연운영 ${LP.fmtMoney(opM)}</small></td>
           <td class="num"><strong>${LP.fmtMoney(fiveM)}</strong></td>
           <td class="num"><strong>월 +${LP.fmt(mid.monthlyStay)}명</strong><br><small style="color:#5c634d;">연 ${LP.fmt(mid.visits)}회</small></td>
           <td class="num"><strong>+${LP.fmt(mid.settlers)}명</strong></td>
-          <td class="num">${LP.fmtMoney(mid.spendMan)}</td>
-        </tr>`;
-      }).join('');
+          <td class="num"><strong>${LP.fmtMoney(mid.spendMan)}</strong></td>
+          <td class="num"><strong>${LP.fmtMoney(perEokSpend)}/억</strong><br><small style="color:#5c634d;">연 ${LP.fmt(perEokVisits)}회/억</small></td>
+        </tr>`).join('');
 
       el('sensCapHeader').textContent = activeScn.capacityLabel;
       el('sensitivityBody').innerHTML = rows.map((r, i) => `
@@ -1140,7 +1281,7 @@
       if (el('sec02Title')) el('sec02Title').innerHTML = `02. 사업 개요 및 5년 재정부담 검토 (${unitModeText}) ${LP.certBadge('calc')}`;
 
       const extDesc = Number.isFinite(region.extinction_index)
-        ? `${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2024.03)`
+        ? `${LP.fmtDec(region.extinction_index, 4)}(${region.extinction_class}, 2026.11)`
         : `${region.extinction_class}(2026.10 신규지정 · 세부지수 집계 예정)`;
       const stayDesc = Number.isFinite(lp?.stay_pop)
         ? `${period} 기준 체류인구는 ${LP.fmt(lp.stay_pop)}명(공식 체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배), 평균 체류시간 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간, 월간 1인당 카드소비액은 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}입니다.`
@@ -1187,7 +1328,7 @@
       <p class="meta">대상지: ${LP.escapeHtml(sim.regionName)} | 대안: ${LP.escapeHtml(sim.scenarioName)} | 사전검토: <strong>${LP.escapeHtml(feas.label)}</strong> | 작성: ${nowStr}</p>
       <p class="meta">데이터 기준: ${dataSourceLine}</p>
       <h2>1. 대상지 현황 [공식]</h2><ul>
-        <li>소멸위험지수: ${Number.isFinite(region.extinction_index) ? LP.fmtDec(region.extinction_index, 4) : '집계 예정'} (${LP.escapeHtml(region.extinction_class)}, 2024.03)</li>
+        <li>소멸위험지수: ${Number.isFinite(region.extinction_index) ? LP.fmtDec(region.extinction_index, 4) : '집계 예정'} (${LP.escapeHtml(region.extinction_class)}, 2026.11)</li>
         <li>미거주주택: ${LP.fmt(region.unoccupied_housing)}호 (${LP.fmtDec(region.unoccupied_rate, 2)}%, 2025) — 현장 빈집 실태조사 물량과 별도 구분</li>
         <li>체류인구·소비: ${Number.isFinite(lp?.stay_pop) ? `${LP.periodLabel(sim.monthKey)} ${LP.fmt(lp.stay_pop)}명(체류배수 ${LP.fmtDec(lp.stay_ratio, 2)}배 · 체류 ${LP.fmtDec(lp.avg_stay_hours, 2)}시간), 카드소비 ${LP.fmtWonAsMan(lp.spend_per_person, 2)}` : `${LP.periodLabel(sim.monthKey)} 주민등록인구 ${LP.fmt(lp?.resident_pop)}명 (2026.10 신규지정 · 생활인구 세부 수치 차기 공표 반영 예정)`}</li></ul>
       <h2>2. 사업 개요 및 5년 재정부담 [산출·가정]</h2><ul>
@@ -1280,7 +1421,7 @@
       const checks = [
         { item: '92개 인구감소지역 마스터 (2026.10 신규 3곳 포함)', method: '구조·결측·음수·빈집역전 전수 검사', actual: `${regKeys.length}개 지역 (신규 ${newWaveCount}곳) · 결측 ${regMissing}건 · 이상치 ${regAnom}건`, pass: regKeys.length === 92 && regMissing === 0 && regAnom === 0, status: '구조·범위 검산 통과' },
         { item: '행정구역 지도 결합 (korea_sgg_master.geojson)', method: '92개 행정코드 1:1 매칭 검사', actual: `전체 ${(geojson.features || []).length}개 피처 · 대상 ${geoTargets.length}개 · 미매칭 ${unmatched.length}건`, pass: geoTargets.length === 92 && unmatched.length === 0, status: '지도 결합 검산 통과' },
-        { item: '시범 3거점 12개월 시계열 (pilot_3regions_monthly.json)', method: '3×12행 수·결측·음수 검사', actual: `${pilotCodes.length}개 지역 · 총 ${pilotRows}행 · 결측/음수 ${pilotBad}건`, pass: pilotCodes.length === 3 && pilotRows === 36 && pilotBad === 0, status: '구조·범위 검산 통과' },
+        { item: '시범 10거점 12개월 시계열 (pilot_3regions_monthly.json)', method: '10×12행 수·결측·음수 검사', actual: `${pilotCodes.length}개 지역 · 총 ${pilotRows}행 · 결측/음수 ${pilotBad}건`, pass: pilotCodes.length === 10 && pilotRows === 120 && pilotBad === 0, status: '구조·범위 검산 통과' },
         { item: '공공 사례 검증집 (public_cases.json)', method: '수록 건수 검사', actual: `공공 사례 ${cases.public_benchmarks.length}건 · 제외 데이터 ${cases.excluded_datasets.length}건`, pass: cases.public_benchmarks.length === 8 && cases.excluded_datasets.length === 4, status: '수록 구조 통과' },
         { item: '보조 공공 Open API 동기화 (TourAPI 4.0 · 건축HUB)', method: 'scripts/sync_public_api.mjs 정적 스냅샷 보조 점검', actual: apiMeta ? `최근 점검 ${apiMeta.last_checked_kst} · ${apis.map(a => `${a.provider}: ${a.status}`).join(' / ')}` : '공식 스냅샷 단독 운용', pass: allApiOk, status: apiStatusLabel }
       ];

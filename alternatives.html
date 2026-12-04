@@ -212,8 +212,8 @@
               <input type="number" id="paramResidentGain" min="0" step="0.1" value="0.0" />
             </label>
             <label class="field">
-              소비 승수 (기본 1.00배 = 미적용)
-              <input type="number" id="paramSpendMult" min="0.5" max="2.0" step="0.05" value="1.00" />
+              소비 승수 (워케이션 1.35배 · 창업/정착 1.00배)
+              <input type="number" id="paramSpendMult" min="0.5" max="2.0" step="0.05" value="1.35" />
             </label>
           </div>
           <p style="margin:8px 0 0;font-size:12px;color:#5c634d;">
@@ -298,6 +298,8 @@
           <span class="section-step"><span class="badge-step">3-2</span> 3대 대안 병렬 비교</span>
           <span id="compareModeBadge" class="badge badge-accent">동일 예산 기준 비교</span>
         </h2>
+        <div id="compareSummaryBox" class="info-box" style="margin:0 0 10px;font-size:13px;border-left:4px solid #556b2f;"></div>
+        <div id="paretoWarnBox" class="notice-danger" style="display:none;margin:0 0 12px;font-size:13px;"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -309,6 +311,7 @@
                 <th class="num">체류인구 증가 (월/연)</th>
                 <th class="num">신규 정착 (명)</th>
                 <th class="num">체류 소비 추정</th>
+                <th class="num">초기비 1억당 효율</th>
               </tr>
             </thead>
             <tbody id="compareAllBody"></tbody>
@@ -393,7 +396,7 @@
   <footer>
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 92개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
-      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 한국고용정보원 소멸위험지수(2024.03), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
+      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
       <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>
