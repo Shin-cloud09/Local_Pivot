@@ -487,7 +487,8 @@
         const scnMap = { stay: 'A', youth: 'B', culture: 'B', settle: 'C' };
         const scn = LP.DEFAULT_SCENARIOS[scnMap[eff.scenario_key] || eff.scenario_key] || LP.DEFAULT_SCENARIOS.A;
         const units = eff.units || 10;
-        const spendPerVisit = (reg?.living_pop?.spend_per_person ? Math.round(reg.living_pop.spend_per_person / 10000 * 10) / 10 : 12.1);
+        const regLp = reg?.living_pop?.avg || reg?.living_pop;
+        const spendPerVisit = (Number.isFinite(regLp?.spend_per_person) ? Math.round(regLp.spend_per_person / 10000 * 10) / 10 : 12.1);
         const calcImpact = (occPct) => {
           const r = occPct / 100;
           const annualVisits = Math.round(units * scn.monthlyVisitorsPerUnit * r) * 12;
@@ -501,9 +502,49 @@
           `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">` +
           `<span class="badge badge-accent">${LP.escapeHtml(eff.stage)}</span>` +
           `<strong style="font-size:14.5px;color:#252c1b;">${LP.escapeHtml(eff.project_title)}</strong>` +
-          `<span class="badge badge-earth">${LP.escapeHtml(scn.name)} 모델</span></div>` +
+          `<span class="badge badge-earth">${LP.escapeHtml(scn.name)} 모델</span>` +
+          (eff.before_after ? `<span class="badge" style="background:#e6f0d8;color:#354719;border:1px solid #b5c994;">전·후 실증 자료 수록</span>` : '') +
+          `</div>` +
           `<div style="color:#252c1b;margin-bottom:4px;"><strong>[검증 성과·효과]</strong> ${LP.escapeHtml(eff.verified_effect)}</div>` +
           `<div style="color:#5c634d;font-size:12.6px;"><strong>운영·추진체계:</strong> ${LP.escapeHtml(eff.operator)} · <strong>원문 근거:</strong> ${LP.escapeHtml(eff.notice_ref)}</div>`;
+
+        const baEl = el('pilotBeforeAfterSection');
+        if (baEl) {
+          const ba = eff.before_after;
+          if (ba) {
+            baEl.style.display = 'block';
+            baEl.innerHTML =
+              `<div class="ba-head">` +
+                `<div><span class="badge badge-accent">시범 사업 전·후 정책 효과 비교</span> ` +
+                `<strong style="font-size:14.5px;color:#252c1b;margin-left:4px;">${LP.escapeHtml(ba.title)}</strong></div>` +
+                `<span class="ba-source-tag">연구·공식 원문 근거</span>` +
+              `</div>` +
+              `<div class="ba-metrics">` +
+                (ba.metrics || []).map(m =>
+                  `<div class="ba-metric-card">` +
+                    `<div class="ba-metric-label">${LP.escapeHtml(m.label)}</div>` +
+                    `<div class="ba-metric-row"><span class="ba-pill-before">전</span><span>${LP.escapeHtml(m.before)}</span></div>` +
+                    `<div class="ba-metric-row"><span class="ba-pill-after">후</span><strong>${LP.escapeHtml(m.after)}</strong></div>` +
+                    `<div class="ba-delta">${LP.escapeHtml(m.delta)}</div>` +
+                  `</div>`
+                ).join('') +
+              `</div>` +
+              `<div class="ba-grid">` +
+                `<div class="ba-col ba-before">` +
+                  `<div class="ba-col-title">사업 전 (Before) · ${LP.escapeHtml(ba.period_before)}</div>` +
+                  `<ul>${(ba.before_items || []).map(x => `<li>${LP.escapeHtml(x)}</li>`).join('')}</ul>` +
+                `</div>` +
+                `<div class="ba-col ba-after">` +
+                  `<div class="ba-col-title">사업 후 (After) · ${LP.escapeHtml(ba.period_after)}</div>` +
+                  `<ul>${(ba.after_items || []).map(x => `<li>${LP.escapeHtml(x)}</li>`).join('')}</ul>` +
+                `</div>` +
+              `</div>` +
+              `<div class="ba-foot"><strong>[해석 유의·출처]</strong> ${LP.escapeHtml(ba.caveat)} <span style="color:#415323;">(${LP.escapeHtml(ba.source)})</span></div>`;
+          } else {
+            baEl.style.display = 'none';
+            baEl.innerHTML = '';
+          }
+        }
 
         el('eKpiScale').textContent = `${units}호 전환 기준`;
         el('eKpiScaleSub').textContent = eff.units_label;
@@ -725,6 +766,16 @@
       });
       window.addEventListener('lp:unit-change', () => { renderPilotSummary(activeCode); renderCharts(activeCode); });
       renderBenchmarks();
+      if (el('researchEvidenceGrid') && Array.isArray(vacantGrades?.research_evidence)) {
+        el('researchEvidenceGrid').innerHTML = vacantGrades.research_evidence.map(item =>
+          `<article class="research-card">` +
+            `<span class="badge badge-accent">${LP.escapeHtml(item.tag)}</span>` +
+            `<div class="research-title">${LP.escapeHtml(item.title)}</div>` +
+            `<p class="research-summary">${LP.escapeHtml(item.summary)}</p>` +
+            `<div class="research-source">출처: ${LP.escapeHtml(item.source)}</div>` +
+          `</article>`
+        ).join('');
+      }
       const st = LP.getState();
       selectPilot(PILOT_CODES.includes(st.regionCode) ? st.regionCode : '43800');
     } catch (err) {
