@@ -489,16 +489,10 @@
         const scnMap = { stay: 'A', youth: 'B', culture: 'B', settle: 'C' };
         const scn = LP.DEFAULT_SCENARIOS[scnMap[eff.scenario_key] || eff.scenario_key] || LP.DEFAULT_SCENARIOS.A;
         const units = eff.units || 10;
-        const regLp = reg?.living_pop?.avg || reg?.living_pop;
-        const spendPerVisit = (Number.isFinite(regLp?.spend_per_person) ? Math.round(regLp.spend_per_person / 10000 * 10) / 10 : 12.1);
-        const calcImpact = (occPct) => {
-          const r = occPct / 100;
-          const annualVisits = Math.round(units * scn.monthlyVisitorsPerUnit * r) * 12;
-          const resGain = Math.round(units * scn.residentGainPerUnit * r);
-          const annualSpendMan = Math.round(annualVisits * spendPerVisit * scn.spendMultiplier);
-          return { annualVisits, resGain, annualSpendMan };
-        };
-        const low = calcImpact(45), base = calcImpact(55), high = calcImpact(65);
+        const estRows = LP.estimateRows(scn, units, 55, LP.DEFAULT_STATE.perVisitSpendMan);
+        const low = { annualVisits: estRows[0].visits, resGain: estRows[0].settlers, annualSpendMan: estRows[0].spendMan };
+        const base = { annualVisits: estRows[1].visits, resGain: estRows[1].settlers, annualSpendMan: estRows[1].spendMan };
+        const high = { annualVisits: estRows[2].visits, resGain: estRows[2].settlers, annualSpendMan: estRows[2].spendMan };
 
         el('pilotEffectBanner').innerHTML =
           `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">` +
@@ -1474,7 +1468,7 @@
         },
         {
           q: 'Q2. 기존 빈집을 고치기보다 공공임대주택을 신축하는 편이 낫지 않은가?',
-          a: `군위군 청년공공임대주택 시행계획(20세대 총 77억 원) 기준 신축 단가는 호당 약 ${LP.fmtMoney(newBuildUnitCost)}이며, 부지 확보 난항으로 2024년 진척률이 10%에 머물렀습니다. 현재 검토 단가(${LP.fmtMoney(sim.initCostMan)}/호)는 신축 대비 약 ${LP.fmtDec(unitRatio, 1)}배 효율적이며, 동일 예산(${LP.fmtMoney(refBudget)})으로 신축은 ${LP.fmt(newBuildUnits)}호에 그치는 반면 리모델링은 ${LP.fmt(sim.units)}호를 확보할 수 있습니다.`
+          a: `군위군 청년공공임대주택 시행계획(20세대 총 77억 원) 기준 신축 단가는 호당 약 ${LP.fmtMoney(newBuildUnitCost)}이며, 부지 확보 난항으로 2024년 진척률이 10%에 머물렀습니다. 현재 검토 단가(${LP.fmtMoney(sim.initCostMan)}/호)는 초기비 기준 신축 대비 약 ${LP.fmtDec(unitRatio, 1)}배 효율적이며, 동일 예산(${LP.fmtMoney(refBudget)})으로 신축은 ${LP.fmt(newBuildUnits)}호에 그치는 반면 리모델링은 ${LP.fmt(sim.units)}호를 확보할 수 있습니다. 단, 신축은 30년 이상 장기 공공자산이고 리모델링은 4~7년 중·단기 실증 사업이므로 대규모 신축 전 저비용으로 지역 수요를 검증하는 사전 파일럿 역할에 적합합니다.`
         },
         {
           q: 'Q3. 개소 후 가동률이 예상보다 저조하면 예산 낭비가 아닌가?',
