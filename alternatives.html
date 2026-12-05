@@ -149,7 +149,7 @@
               </label>
               <span id="altRecBadgeA" class="badge badge-accent" style="display:none;">우선 후보</span>
             </div>
-            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 운영일수 (좌석·체류) <span class="tag-cert tag-assumed">[가정]</span></div>
+            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 누적 운영일수 (호·일) <span class="tag-cert tag-assumed">[가정]</span></div>
             <div class="grid-2" style="gap:8px;">
               <label class="field">호당 초기비(만 원)<input type="number" id="initCostA" min="100" step="500" value="8000" /></label>
               <label class="field">호당 연운영비(만 원)<input type="number" id="opCostA" min="0" step="100" value="1200" /></label>
@@ -166,7 +166,7 @@
               </label>
               <span id="altRecBadgeB" class="badge badge-accent" style="display:none;">우선 후보</span>
             </div>
-            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 영업·운영일수 <span class="tag-cert tag-assumed">[가정]</span></div>
+            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 누적 영업일수 (호·일) <span class="tag-cert tag-assumed">[가정]</span></div>
             <div class="grid-2" style="gap:8px;">
               <label class="field">호당 초기비(만 원)<input type="number" id="initCostB" min="100" step="500" value="9000" /></label>
               <label class="field">호당 연운영비(만 원)<input type="number" id="opCostB" min="0" step="100" value="1500" /></label>
@@ -183,7 +183,7 @@
               </label>
               <span id="altRecBadgeC" class="badge badge-accent" style="display:none;">우선 후보</span>
             </div>
-            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 입주·거주일수 (공고 한도 참고) <span class="tag-cert tag-assumed">[가정]</span></div>
+            <div style="font-size:12.5px;color:#5c634d;">단위: 연간 누적 입주일수 (호·일 · 공고 한도 참고) <span class="tag-cert tag-assumed">[가정]</span></div>
             <div class="grid-2" style="gap:8px;">
               <label class="field">호당 초기비(만 원)<input type="number" id="initCostC" min="100" step="500" value="6000" /></label>
               <label class="field">호당 연운영비(만 원)<input type="number" id="opCostC" min="0" step="100" value="300" /></label>
@@ -308,7 +308,7 @@
                 <th class="num">전환 호수 (잔액)</th>
                 <th class="num">초기비 (연운영비)</th>
                 <th class="num">5년 누적 재정부담</th>
-                <th class="num">체류인구 증가 (월/연)</th>
+                <th class="num">체류(방문) 증가 (월/연)</th>
                 <th class="num">신규 정착 (명)</th>
                 <th class="num">체류 소비 추정</th>
                 <th class="num">초기비 1억당 효율</th>
@@ -328,8 +328,8 @@
               <tr>
                 <th>구분</th>
                 <th class="num">가동률</th>
-                <th class="num" id="sensCapHeader">연간 운영일수</th>
-                <th class="num">체류인구 증가 (월/연)</th>
+                <th class="num" id="sensCapHeader">연간 누적 가동일수 (호·일)</th>
+                <th class="num">체류(방문) 증가 (월/연)</th>
                 <th class="num">신규 정착 (명)</th>
                 <th class="num">체류 소비 추정</th>
               </tr>
@@ -337,7 +337,7 @@
             <tbody id="sensitivityBody"></tbody>
           </table>
           <p style="font-size:12.4px;color:#5c634d;margin:8px 0 0;">
-            ※ 방문 횟수(회, 중복 포함)와 신규 정착 인원(명)은 합산하지 않습니다. 소비 추정액은 순증 소비·투자수익률이 아닙니다.
+            ※ 체류(방문) 건수(회, 중복 포함)는 <strong>1인당 월 1회 방문 가정</strong> 시 월평균 체류인구(명/월)로 환산 해석하며, 신규 정착 인원(명)과 합산하지 않습니다. 소비 추정액은 순증 소비·투자수익률이 아닙니다.
           </p>
         </div>
         <div class="sim-step-nav">
@@ -358,8 +358,8 @@
           <label class="field">
             목표 항목 (생활인구 = 체류 + 정착)
             <select id="goalType">
-              <option value="monthlyStay">월평균 체류인구 증가 (명/월)</option>
-              <option value="visits">연간 누적 체류(방문) (회/년)</option>
+              <option value="monthlyStay">월평균 체류(방문) 건수 (회/월)</option>
+              <option value="visits">연간 누적 체류(방문) 건수 (회/년)</option>
               <option value="settlers">신규 정착(등록인구) 증가 (명)</option>
             </select>
           </label>
@@ -396,7 +396,7 @@
   <footer>
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 92개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
-      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
+      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(9곳 2025.11~2026.10 · 해남 2025.07~2026.06), 지자체 공고·시행계획·의회 회의록</p>
       <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>

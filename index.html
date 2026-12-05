@@ -42,11 +42,13 @@
   <main class="wrap">
     <div class="guide-bar">
       <div class="guide-steps">
-        <span class="guide-step"><span class="step-num">1</span>지도나 검색에서 우리 시·군 선택</span>
+        <span class="guide-step"><span class="step-num">STEP 1</span>지도·검색에서 우리 시·군 선택</span>
         <span class="guide-arrow">→</span>
-        <span class="guide-step"><span class="step-num">2</span>3단계에서 동일 예산 기준 대안 비교</span>
+        <span class="guide-step"><span class="step-num">STEP 2</span>시범 10거점 사례 확인</span>
         <span class="guide-arrow">→</span>
-        <span class="guide-step"><span class="step-num">3</span>4단계에서 결재용 A4/HWP 보고서 출력</span>
+        <span class="guide-step"><span class="step-num">STEP 3</span>동일 예산 기준 대안 비교</span>
+        <span class="guide-arrow">→</span>
+        <span class="guide-step"><span class="step-num">STEP 4</span>결재용 A4/HWP 보고서 출력</span>
       </div>
       <a href="alternatives.html" class="btn btn-primary btn-sm">바로 시뮬레이션 시작 →</a>
     </div>
@@ -63,14 +65,14 @@
         <div class="kpi-sub" id="kpiAvgRateSub">전체 주택 가중평균</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label"><span>평균 소멸위험지수 (2026.11)</span> <span class="tag-cert tag-official">[공식]</span></div>
+        <div class="kpi-label"><span>평균 소멸위험지수 (2026.11)</span> <span class="tag-cert tag-calc">[공식통계 산출]</span></div>
         <div class="kpi-val" id="kpiAvgExt">—</div>
-        <div class="kpi-sub">0.2 미만 소멸고위험 단계</div>
+        <div class="kpi-sub">92개 지역 단순평균 · 0.2 미만 고위험</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label"><span>소멸고위험 지역 (0.2 미만)</span> <span class="tag-cert tag-official">[공식]</span></div>
+        <div class="kpi-label"><span>소멸고위험 지역 (0.2 미만)</span> <span class="tag-cert tag-calc">[공식통계 산출]</span></div>
         <div class="kpi-val" id="kpiHighRisk">—</div>
-        <div class="kpi-sub">한국고용정보원 기준</div>
+        <div class="kpi-sub">행안부 5세별 인구 · 한국고용정보원 산식</div>
       </div>
     </div>
 
@@ -134,9 +136,9 @@
           </div>
           <div class="grid-2" style="gap:12px;">
             <div class="kpi">
-              <div class="kpi-label"><span>소멸위험지수</span> <span class="tag-cert tag-official">[공식]</span></div>
+              <div class="kpi-label"><span>소멸위험지수</span> <span class="tag-cert tag-calc">[공식통계 산출]</span></div>
               <div class="kpi-val" id="selExtVal">—</div>
-              <div class="kpi-sub">2026.11 행안부 5세별 기준</div>
+              <div class="kpi-sub">2026.11 행안부 5세별 · 고용정보원 산식</div>
             </div>
             <div class="kpi">
               <div class="kpi-label"><span>미거주주택 (2025)</span> <span class="tag-cert tag-official">[공식]</span></div>
@@ -186,7 +188,7 @@
               <th class="num">미거주율 (미거주호)</th>
               <th class="num">공식 체류배수</th>
               <th class="num">평균 체류시간</th>
-              <th class="num">월간 카드소비</th>
+              <th class="num">1인당 월간 카드소비</th>
               <th>자동 진단 유형</th>
             </tr>
           </thead>
@@ -224,9 +226,9 @@
         </div>
         <div class="gap-card">
           <span class="badge badge-earth">③ 기존 방식 · 공공임대 신축</span>
-          <div class="gap-price">호당 약 38,500만 원</div>
+          <div class="gap-price" id="gapNewBuildPrice">호당 약 3억 8,500만 원</div>
           <ul>
-            <li><strong>시행계획 근거:</strong> 군위군 청년공공임대주택 20세대 총 770,000만 원</li>
+            <li><strong>시행계획 근거:</strong> 군위군 청년공공임대주택 20세대 총 <span id="gapNewBuildTotal">77억 원</span></li>
             <li><strong>한계:</strong> 막대한 초기 예산과 부지 확보 난항(2024년 진척률 10%)</li>
           </ul>
         </div>
@@ -246,8 +248,7 @@
   <footer>
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 92개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
-      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회
-        회의록</p>
+      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(9곳 2025.11~2026.10 · 해남 2025.07~2026.06), 지자체 공고·시행계획·의회 회의록</p>
       <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>

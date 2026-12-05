@@ -28,7 +28,7 @@
     </div>
   </header>
 
-  <section class="hero">
+  <section class="hero no-print">
     <div class="wrap hero-row">
       <div>
         <p class="eyebrow">STEP 4 · 보고서 출력</p>
@@ -39,31 +39,85 @@
   </section>
 
   <main class="wrap">
+    <!-- 상단 컨트롤 영역 (인쇄 시 자동 숨김) -->
     <div class="card card-accent no-print">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
         <div id="briefHeaderMeta" style="font-size:14px;">브리핑 로딩 중...</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="copyHwpBtn" class="btn btn-earth btn-sm">한글(HWP) 표 복사</button>
           <button type="button" id="copyBriefBtn" class="btn btn-sm">본문 텍스트 복사</button>
           <button type="button" id="exportCsvBtn" class="btn btn-sm">CSV 저장</button>
           <button type="button" id="saveReportBtn" class="btn btn-sm">HTML 저장</button>
-          <button type="button" id="printReportBtn" class="btn btn-primary btn-sm">A4 1장 인쇄 / PDF</button>
+          <button type="button" id="printReportBtn" class="btn btn-primary btn-sm">인쇄 / PDF 출력</button>
+        </div>
+      </div>
+
+      <div class="report-ctrl-grid">
+        <label class="field">
+          담당 부서명
+          <input type="text" id="reportDeptInput" value="인구정책과 / 빈집정비팀" placeholder="예: 인구정책과 / 빈집정비팀" />
+        </label>
+        <label class="field">
+          작성자 (성명·직급)
+          <input type="text" id="reportAuthorInput" value="" placeholder="예: 홍길동 주무관" />
+        </label>
+        <label class="field">
+          결재선 (쉼표로 구분)
+          <input type="text" id="reportApproversInput" value="담당, 팀장, 과장" placeholder="예: 담당, 팀장, 과장" />
+        </label>
+        <div class="field">
+          <span>출력 모드 선택</span>
+          <div class="report-mode-toggle" role="group" aria-label="보고서 출력 모드">
+            <button type="button" class="btn btn-sm report-mode-btn" data-mode="summary">결재용 1장 요약본</button>
+            <button type="button" class="btn btn-sm report-mode-btn active" data-mode="detail">협의용 상세본 (2~3장)</button>
+          </div>
         </div>
       </div>
       <p id="actionStatus" style="margin:8px 0 0;font-size:12.5px;color:#556b2f;font-weight:700;"></p>
     </div>
 
-    <div id="briefingContainer">
+    <div id="briefingContainer" class="report-doc mode-detail">
+      <!-- 공문서 결재 헤더 -->
+      <div id="officialDocHeader" class="card official-header-card"></div>
+
+      <!-- 최상단 두괄식 종합 검토 의견 (판정 박스) -->
+      <div id="execVerdictBox" class="card verdict-card"></div>
+
+      <!-- 01. 대상지 현황 및 데이터 진단 -->
       <div class="card">
         <h3>01. 대상지 현황 및 데이터 진단 <span class="tag-cert tag-official">[공식]</span></h3>
-        <p id="sec01Text" style="margin:0;font-size:14.5px;"></p>
+        <p id="sec01Text" style="margin:0;font-size:14.2px;line-height:1.65;"></p>
       </div>
 
+      <!-- 02. 사업 개요 · 연차별 소요예산 및 재원 분담 -->
       <div class="card">
-        <h3 id="sec02Title">02. 사업 개요 및 5년 재정부담 검토 <span class="tag-cert tag-calc">[산출]</span></h3>
-        <p id="sec02Text" style="margin:0;font-size:14.5px;"></p>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 id="sec02Title" style="margin:0;">02. 사업 개요 · 연차별 소요예산 및 재원 분담 <span class="tag-cert tag-calc">[산출]</span></h3>
+          <div id="fundingPresetBar" class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm funding-preset-btn active" data-preset="fund100">지방소멸대응기금 100% (군비 0%)</button>
+            <button type="button" class="btn btn-sm funding-preset-btn" data-preset="split50">국·도비 50% + 군비 50%</button>
+            <button type="button" class="btn btn-sm funding-preset-btn" data-preset="local100">자체 군비 100%</button>
+          </div>
+        </div>
+        <p id="sec02Text" style="margin:0 0 12px;font-size:14.2px;line-height:1.65;"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>재원·구분</th>
+                <th class="num">1차년도 (초기+1년 운영)</th>
+                <th class="num">2~5차년도 (4년 운영)</th>
+                <th class="num">5년 합계</th>
+                <th class="num">분담 비율</th>
+              </tr>
+            </thead>
+            <tbody id="multiYearBudgetBody"></tbody>
+          </table>
+        </div>
+        <p id="fundingNoteText" style="margin:8px 0 0;font-size:12.4px;color:#5c634d;"></p>
       </div>
 
+      <!-- 03. 가동률별 효과 범위 -->
       <div class="card">
         <h3>03. 가동률별 효과 범위 (보수 · 기준 · 낙관) <span class="tag-cert tag-assumed">[가정]</span></h3>
         <div class="table-wrap">
@@ -72,8 +126,8 @@
               <tr>
                 <th>구분</th>
                 <th class="num">가동률</th>
-                <th class="num" id="briefCapHeader">연간 운영일수</th>
-                <th class="num">체류인구 증가 (월/연)</th>
+                <th class="num" id="briefCapHeader">연간 누적 가동일수 (호·일)</th>
+                <th class="num">체류(방문) 증가 (월/연)</th>
                 <th class="num">신규 정착(명)</th>
                 <th class="num">체류 소비 추정</th>
               </tr>
@@ -81,34 +135,43 @@
             <tbody id="briefSensBody"></tbody>
           </table>
         </div>
+        <p style="margin:8px 0 0;font-size:12.2px;color:#5c634d;">
+          ※ 체류(방문) 건수(회)는 1인당 월 1회 방문 가정 시 월평균 체류인구(명/월)로 환산 해석하며, 신규 정착(명)과 합산하지 않습니다.
+        </p>
       </div>
 
-      <div class="card">
+      <!-- 04. 산정 가정 및 해석 유의사항 (협의용 상세본 전용) -->
+      <div class="card detail-only">
         <h3>04. 산정 가정 및 해석 유의사항</h3>
-        <p id="sec04Text" style="margin:0;font-size:14.5px;"></p>
+        <p id="sec04Text" style="margin:0;font-size:14.2px;line-height:1.65;"></p>
       </div>
 
-      <div class="card card-earth">
-        <h3>05. 착수 전 현장·행정 사전확인 체크리스트</h3>
-        <ul style="margin:0;padding-left:20px;font-size:14.2px;line-height:1.8;">
-          <li><strong>공급·자격 확정:</strong> 개보수 가능 판정(1~2등급)과 소유자 활용 동의(4~7년 무상임대·임대차) 동시 충족 동수 확정 (가압류·근저당·소유자 불일치·미등기 제외)</li>
-          <li><strong>법적·입지 규제 점검:</strong> 문화재 구역 현상변경 심의 대상 여부(군위군 지연 사례) 및 자연취락지구 내 임대업 제한 여부(함양군 전환 사례) 사전 확인</li>
-          <li><strong>예산·정산 범위 확정:</strong> 공종별 견적 및 준공 정산 내역(집기·임차·매입 포함 여부), 초기비·5년 운영비 분리 및 지방비·자부담 분담 비율 확정</li>
-          <li id="kpiTargetItem">성과관리 지표 확인</li>
-        </ul>
+      <!-- 05. 3-3 자가점검 연동 착수 전 선결 과제 (협의용 상세본 전용) -->
+      <div class="card card-earth detail-only">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;">05. 3-3 자가점검 연동 선결 과제 및 성과관리</h3>
+          <a href="alternatives.html" class="btn btn-sm no-print">3-3 자가점검 수정 →</a>
+        </div>
+        <div id="sec05ChecklistWrap"></div>
+      </div>
+
+      <!-- 06. 예산부서·지방의회 예상 질의 및 방어 논리 (협의용 상세본 전용) -->
+      <div class="card detail-only">
+        <h3>06. 예산부서 · 지방의회 예상 질의 및 방어 논리 (Q&amp;A)</h3>
+        <div id="sec06QaList" class="qa-list"></div>
       </div>
     </div>
 
-    <div class="chapter-footer">
+    <div class="chapter-footer no-print">
       <a href="alternatives.html" class="btn">← 이전: 3. 대안 시뮬레이션</a>
       <a href="audit.html" class="btn btn-primary">다음: 5. 원천 데이터 · 계산식 검증 →</a>
     </div>
   </main>
 
-  <footer>
+  <footer class="no-print">
     <div class="wrap">
       <p><strong>Local Pivot</strong> · 전국 92개 인구감소지역 빈집 재생 사전검토 정책 시뮬레이터 (팀: 신동현 · 신정민 · 차준호)</p>
-      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(2025.11~2026.10), 지자체 공고·시행계획·의회 회의록</p>
+      <p>데이터 출처: 통계청 주택총조사(2025)·생활인구(2026.05~06), 행정안전부 5세별 인구 기반 소멸위험지수(2026.11), 한국관광 데이터랩(9곳 2025.11~2026.10 · 해남 2025.07~2026.06), 지자체 공고·시행계획·의회 회의록</p>
       <p>※ 외부 지도 API·CDN 없이 작동하며, 내부 연산은 만 원 기준·화면은 상단에서 억·만 원 자동 표기 전환이 가능합니다.</p>
     </div>
   </footer>
