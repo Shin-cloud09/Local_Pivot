@@ -1398,18 +1398,57 @@
         verdictReason = `${keyMissing.join('·')} 사전 확인 선행 필수 (미확인 ${todoItems.length}/6건)`;
       }
 
-      // Selection & rejection rationale
+      // Selection & rejection rationale (delta-based 3-pattern branching)
       const selSummary = `선택 대안(${selComp.p.short})은 초기비 1억 원당 연 ${LP.fmt(selComp.perEokVisits)}회 방문·${LP.fmtMoney(selComp.perEokSpend)} 소비 효율(5년 누적 ${LP.fmtMoney(selComp.fiveM)})을 기록합니다.`;
       const rejectParts = others.map(o => {
-        const reasons = [];
-        if (o.fiveM > selComp.fiveM) reasons.push(`5년 재정부담 ${LP.fmtMoney(o.fiveM - selComp.fiveM)} 초과`);
-        else if (o.perEokSpend < selComp.perEokSpend) reasons.push(`초기비 1억당 소비효율 열위(${LP.fmtMoney(o.perEokSpend)}/억 vs ${LP.fmtMoney(selComp.perEokSpend)}/억)`);
-        if (o.mid.spendMan < selComp.mid.spendMan) reasons.push(`연간 소비 추정 ${LP.fmtMoney(selComp.mid.spendMan - o.mid.spendMan)} 낮음`);
-        if (o.mid.settlers < selComp.mid.settlers) reasons.push(`신규 정착 ${LP.fmt(selComp.mid.settlers - o.mid.settlers)}명 적음`);
-        if (!reasons.length) reasons.push(`체류·정착 목표 축 차이(정착 +${LP.fmt(o.mid.settlers)}명 · 소비 ${LP.fmtMoney(o.mid.spendMan)})`);
-        return `${o.p.short} 미선택(${reasons.slice(0, 2).join(', ')})`;
+        const fiveDiff = o.fiveM - selComp.fiveM;
+        const opFiveDiff = (o.opM - selComp.opM) * 5;
+        const spendDiff = o.mid.spendMan - selComp.mid.spendMan;
+        const visitDiff = o.mid.visits - selComp.mid.visits;
+        const settleDiff = o.mid.settlers - selComp.mid.settlers;
+        const spendPct = selComp.mid.spendMan > 0 ? Math.round((spendDiff / selComp.mid.spendMan) * 100) : null;
+        const visitPct = selComp.mid.visits > 0 ? Math.round((visitDiff / selComp.mid.visits) * 100) : null;
+
+        // Pattern 1: 미선택 대안이 파레토 열위 (비용은 크거나 같으면서 체류·소비·정착 효과도 낮거나 같음)
+        if (fiveDiff >= 0 && spendDiff <= 0 && visitDiff <= 0 && settleDiff <= 0 && (fiveDiff > 0 || spendDiff < 0 || visitDiff < 0)) {
+          const costPart = fiveDiff > 0
+            ? `선택 대안 대비 5년 재정부담은 ${LP.fmtMoney(fiveDiff)} 크면서`
+            : '선택 대안과 5년 재정부담이 동일하면서';
+          const effPart = spendPct !== null && spendPct < 0
+            ? `체류·소비 효과도 ${Math.abs(spendPct)}% 낮아 기각`
+            : '체류·소비 효과도 낮아 기각';
+          return `${o.p.short}: ${costPart} ${effPart}`;
+        }
+
+        // Pattern 2: 비용은 적지만 체류·소비 효과가 낮은 경우
+        if (fiveDiff < 0 && spendDiff < 0) {
+          const effGap = spendPct !== null ? `${Math.abs(spendPct)}%` : LP.fmtMoney(Math.abs(spendDiff));
+          const settleNote = settleDiff > 0 ? ` (단, 신규 정착 +${LP.fmt(settleDiff)}명 우위)` : '';
+          return `${o.p.short}: 5년 재정부담은 ${LP.fmtMoney(Math.abs(fiveDiff))} 적으나 연간 체류 소비 효과가 ${effGap} 낮아 정책 목표 달성 미흡${settleNote}`;
+        }
+
+        // Pattern 3: 효과는 크지만 비용이 과다한 경우
+        if (fiveDiff > 0 && (spendDiff > 0 || visitDiff > 0 || settleDiff > 0)) {
+          const effPhrase = (visitDiff > 0 && visitPct !== null)
+            ? `체류 효과는 ${visitPct}% 높으나`
+            : ((spendDiff > 0 && spendPct !== null)
+              ? `체류 소비 효과는 ${spendPct}% 높으나`
+              : `신규 정착은 +${LP.fmt(settleDiff)}명 많으나`);
+          const costPhrase = opFiveDiff > 0
+            ? `5년 누적 운영비 부담이 ${LP.fmtMoney(opFiveDiff)} 초과(총 재정부담 +${LP.fmtMoney(fiveDiff)})해 재정 건전성 우려`
+            : `5년 누적 재정부담이 ${LP.fmtMoney(fiveDiff)} 초과해 재정 건전성 우려`;
+          return `${o.p.short}: ${effPhrase} ${costPhrase}`;
+        }
+
+        // Reverse Pareto: 선택 대안이 오히려 열위인 경우
+        if (fiveDiff <= 0 && spendDiff >= 0 && visitDiff >= 0 && settleDiff >= 0 && (fiveDiff < 0 || spendDiff > 0 || visitDiff > 0 || settleDiff > 0)) {
+          return `${o.p.short}: 선택 대안 대비 5년 재정부담이 ${fiveDiff < 0 ? `${LP.fmtMoney(Math.abs(fiveDiff))} 적으면서` : '동일하면서'} 체류·소비 효과가 동등 이상으로 우세(대안 재검토 권고)`;
+        }
+
+        // Fallback for mixed trade-off (e.g., identical cost & spend, differing focus)
+        return `${o.p.short}: 5년 재정부담 ${fiveDiff >= 0 ? '+' : ''}${LP.fmtMoney(fiveDiff)} · 소비 ${spendPct !== null ? `${spendPct >= 0 ? '+' : ''}${spendPct}%` : LP.fmtMoney(spendDiff)} · 정착 ${settleDiff >= 0 ? '+' : ''}${LP.fmt(settleDiff)}명 차이로 정책 우선축 상이`;
       });
-      const rationaleText = `${selSummary} 비교 대안 검토 결과: ${rejectParts.join(' / ')}.`;
+      const rationaleText = `${selSummary} [미선택 대안 비교] ${rejectParts.join(' / ')}.`;
 
       // Multi-year & funding split
       const yr1Total = sim.initTotalMan + sim.opTotalMan;
