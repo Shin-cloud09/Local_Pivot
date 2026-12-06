@@ -728,8 +728,6 @@
 
     function selectPilot(code) {
       activeCode = PILOT_CODES.includes(code) ? code : '43800';
-      LP.setState({ regionCode: activeCode });
-      LP.renderNavStatus(regions);
       document.querySelectorAll('.pilot-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.code === activeCode));
       renderDiagnosisCard(activeCode);
       renderPilotSummary(activeCode);
@@ -761,6 +759,8 @@
         renderPilotFactCards();
       });
       window.addEventListener('lp:unit-change', () => { renderPilotSummary(activeCode); renderCharts(activeCode); });
+      window.addEventListener('lp:region-change', () => { LP.renderNavStatus(regions); });
+      LP.renderNavStatus(regions);
       renderBenchmarks();
       if (el('researchEvidenceGrid') && Array.isArray(vacantGrades?.research_evidence)) {
         el('researchEvidenceGrid').innerHTML = vacantGrades.research_evidence.map(item =>
