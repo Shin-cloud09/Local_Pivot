@@ -1,7 +1,7 @@
 /*!
  * Local Pivot Core Engine (v6 Consolidated)
- * Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved.
- * Signature: ea5102967294d418
+ * Copyright (c) 2026 Shin Donghyeon (@Shin-cloud09). All rights reserved.
+ * Signature: ef168c4bf79e7bc0
  * - 통합 모듈: 상태관리·진단엔진·금액포맷·모바일/QR·Chart.js+SVG 차트·UTF-8/EUC-KR CSV 업로더
  * - 외부 API·CDN 의존성 0건 (js/vendor 로컬 내장 + data/local_bundle.js 오프라인 즉시 실행)
  */
@@ -684,10 +684,10 @@ window.LocalPivot = (() => {
     return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
   }
 
-  const _LP_BUILD_SIG = 'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHl1biwgQFNoaW4tY2xvdWQwOSkgfCBDb3B5cmlnaHQgKGMpIDIwMjYgU2hpbiBEb25naHl1bi4gQWxsIHJpZ2h0cyByZXNlcnZlZC4=';
+  const _LP_BUILD_SIG = 'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHllb24sIEBTaGluLWNsb3VkMDkpIHwgQ29weXJpZ2h0IChjKSAyMDI2IFNoaW4gRG9uZ2h5ZW9uLiBBbGwgcmlnaHRzIHJlc2VydmVkLg==';
   const _LP_PROVENANCE = Object.freeze({
-    id: 'ea5102967294d418',
-    author: 'Shin Donghyun (@Shin-cloud09)',
+    id: 'ef168c4bf79e7bc0',
+    author: 'Shin Donghyeon (@Shin-cloud09)',
     year: 2026,
     sig: _LP_BUILD_SIG
   });
@@ -698,7 +698,7 @@ window.LocalPivot = (() => {
     try {
       if (typeof console !== 'undefined' && typeof console.info === 'function') {
         console.info(
-          '%c Local Pivot %c Copyright (c) 2026 Shin Donghyun (@Shin-cloud09) · sig:ea5102967294d418 ',
+          '%c Local Pivot %c Copyright (c) 2026 Shin Donghyeon (@Shin-cloud09) · sig:ef168c4bf79e7bc0 ',
           'background:#556b2f;color:#fff;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
           'background:#252c1b;color:#d9f0a8;padding:2px 6px;border-radius:0 3px 3px 0;'
         );

@@ -1,6 +1,6 @@
-/*! Local Pivot Offline Data Bundle | Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved. | sig:ea5102967294d418 */
+/*! Local Pivot Offline Data Bundle | Copyright (c) 2026 Shin Donghyeon (@Shin-cloud09). All rights reserved. | sig:ef168c4bf79e7bc0 */
 window.LOCAL_PIVOT_DATA = window.LOCAL_PIVOT_DATA || {};
-try{Object.defineProperty(window.LOCAL_PIVOT_DATA,'__sig',{value:Object.freeze({id:'ea5102967294d418',payload:'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHl1biwgQFNoaW4tY2xvdWQwOSkgfCBDb3B5cmlnaHQgKGMpIDIwMjYgU2hpbiBEb25naHl1bi4gQWxsIHJpZ2h0cyByZXNlcnZlZC4='}),enumerable:false,writable:false,configurable:false});}catch{}
+try{Object.defineProperty(window.LOCAL_PIVOT_DATA,'__sig',{value:Object.freeze({id:'ef168c4bf79e7bc0',payload:'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHllb24sIEBTaGluLWNsb3VkMDkpIHwgQ29weXJpZ2h0IChjKSAyMDI2IFNoaW4gRG9uZ2h5ZW9uLiBBbGwgcmlnaHRzIHJlc2VydmVkLg=='}),enumerable:false,writable:false,configurable:false});}catch{}
 window.LOCAL_PIVOT_DATA["data/regions_89_master.json"] = {
   "26140": {
     "adm_cd": "26140",

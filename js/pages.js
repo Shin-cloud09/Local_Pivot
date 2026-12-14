@@ -1,12 +1,12 @@
 /*!
  * Local Pivot Unified Page Controller (v6 Consolidated)
- * Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved.
- * Signature: ea5102967294d418
+ * Copyright (c) 2026 Shin Donghyeon (@Shin-cloud09). All rights reserved.
+ * Signature: ef168c4bf79e7bc0
  * - 기존 5개 페이지 스크립트(map, pilot, simulator, report, audit)를 단일 파일로 통합
  * - body[data-page] 값에 따라 해당 페이지 컨트롤러만 초기화
  */
 (() => {
-  const _LP_PAGE_SIG = 'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHl1biwgQFNoaW4tY2xvdWQwOSkgfCBDb3B5cmlnaHQgKGMpIDIwMjYgU2hpbiBEb25naHl1bi4gQWxsIHJpZ2h0cyByZXNlcnZlZC4=';
+  const _LP_PAGE_SIG = 'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHllb24sIEBTaGluLWNsb3VkMDkpIHwgQ29weXJpZ2h0IChjKSAyMDI2IFNoaW4gRG9uZ2h5ZW9uLiBBbGwgcmlnaHRzIHJlc2VydmVkLg==';
   const LP = window.LocalPivot;
   const CH = window.LocalPivotCharts;
   const UP = window.LocalPivotUploader;
@@ -317,8 +317,8 @@
 
       const svg = el('koreaMapSvg'), NS = 'http://www.w3.org/2000/svg';
       const metaEl = document.createElementNS(NS, 'metadata');
-      metaEl.setAttribute('data-lp-sig', 'ea5102967294d418');
-      metaEl.textContent = 'Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved.';
+      metaEl.setAttribute('data-lp-sig', 'ef168c4bf79e7bc0');
+      metaEl.textContent = 'Copyright (c) 2026 Shin Donghyeon (@Shin-cloud09). All rights reserved.';
       const g = document.createElementNS(NS, 'g');
       [...features].sort((a, b) => Number(!!a.properties.is_target_89) - Number(!!b.properties.is_target_89)).forEach(ft => {
         const p = ft.properties, d = geomToPath(ft.geometry);
