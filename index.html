@@ -165,9 +165,14 @@
 
     <!-- 타 지역 직접 비교 (최대 3곳 나란히 비교) -->
     <div id="peerCompareCard" class="card card-accent">
-      <h2>
+      <h2 style="flex-wrap:wrap;gap:10px;">
         <span>우리 시·군 vs 타 지역 직접 비교 (최대 3곳)</span>
-        <button type="button" id="autoPeerBtn" class="btn btn-sm">같은 도 유사 지역 자동 추천</button>
+        <div class="peer-mode-bar" role="group" aria-label="비교 지역 추천 기준">
+          <button type="button" class="btn btn-sm peer-mode-btn" data-mode="nearby">인근 지역 (같은 도)</button>
+          <button type="button" class="btn btn-sm peer-mode-btn active" data-mode="overall">종합 유사 (전국)</button>
+          <button type="button" class="btn btn-sm peer-mode-btn" data-mode="env_tour">환경·관광 유사</button>
+          <button type="button" class="btn btn-sm peer-mode-btn" data-mode="demo_vacant">인구·빈집 유사</button>
+        </div>
       </h2>
       <div class="toolbar">
         <label class="field">
@@ -178,12 +183,14 @@
           비교 지자체 2
           <select id="peerSelect2"></select>
         </label>
+        <span id="peerModeDesc" class="peer-mode-desc"></span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>지자체</th>
+              <th>지역 특성 · 유사도</th>
               <th class="num">소멸위험지수</th>
               <th class="num">미거주율 (미거주호)</th>
               <th class="num">공식 체류배수</th>

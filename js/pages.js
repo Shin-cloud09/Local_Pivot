@@ -36,9 +36,11 @@
   /* ==================== 1. 현황 진단 + 타 지역 직접 비교 (index.html) ==================== */
   async function initIndexPage() {
     LP.initChrome(true);
-    let regions = {}, nonTargetNames = {}, features = [];
+    let regions = {}, regionProfiles = {}, nonTargetNames = {}, features = [];
     let currentMetric = 'unoccupied_rate';
     let state = LP.getState();
+    let activePeerMode = LP.PEER_MODE_META?.[state.compareMode] ? state.compareMode : 'overall';
+    let isManualPeer = false;
 
     const BASE_W = 540, BASE_H = 640;
     let vb = { x: 0, y: 0, w: BASE_W, h: BASE_H };
@@ -111,20 +113,33 @@
     function renderPeerComparison() {
       const tbody = el('peerCompareBody');
       const insight = el('peerInsightBox');
+      const descEl = el('peerModeDesc');
       if (!tbody) return;
       const baseCode = state.regionCode;
       const p1 = el('peerSelect1')?.value || '';
       const p2 = el('peerSelect2')?.value || '';
       const codes = [baseCode, p1, p2].filter((c, i, arr) => c && regions[c] && arr.indexOf(c) === i);
+      const modeMeta = LP.PEER_MODE_META?.[activePeerMode] || { label: '종합 유사 (전국)', desc: '' };
+      if (descEl) {
+        descEl.textContent = isManualPeer
+          ? '수동 선택 비교 중 · 상단 버튼으로 조건별 자동 추천 전환'
+          : `추천 기준: ${modeMeta.desc}`;
+      }
 
       tbody.innerHTML = codes.map((cd, idx) => {
         const r = regions[cd];
         const lp = r.living_pop[state.monthKey] || r.living_pop.avg;
         const diag = LP.diagnoseRegion(r, regions);
+        const prof = regionProfiles[cd];
+        const envTag = prof?.env_type ? `<span class="env-tag">${LP.escapeHtml(prof.env_type)}</span>` : '';
+        const indTag = prof?.industry_tags?.[0] ? `<span class="env-tag env-tag-sub">${LP.escapeHtml(prof.industry_tags[0])}</span>` : '';
+        const sim = idx > 0 ? LP.computePeerSimilarity(baseCode, cd, regions, regionProfiles, activePeerMode, state.monthKey) : null;
+        const simBadge = sim ? `<span class="sim-score-badge">유사도 ${sim.score}%</span>` : '<span class="badge badge-accent">기준 지역</span>';
         const waveTag = r.designated_wave ? ' <span class="badge badge-earth">2026.10 신규</span>' : '';
         return `
           <tr class="${idx === 0 ? 'row-highlight' : ''}">
             <td><strong>${LP.escapeHtml(r.full_name)}</strong> ${idx === 0 ? '<span class="badge badge-accent">우리 시·군</span>' : ''}${waveTag}</td>
+            <td><div class="peer-trait-cell">${simBadge}${envTag}${indTag}</div></td>
             <td class="num">${Number.isFinite(r.extinction_index) ? LP.fmtDec(r.extinction_index, 4) : '집계 예정'}</td>
             <td class="num">${LP.fmtDec(r.unoccupied_rate, 2)}% <small style="color:#5c634d;">(${LP.fmt(r.unoccupied_housing)}호)</small></td>
             <td class="num">${Number.isFinite(lp?.stay_ratio) ? LP.fmtDec(lp.stay_ratio, 2) + '배' : '집계 예정'}</td>
@@ -137,25 +152,53 @@
 
       if (insight && codes.length >= 2) {
         const base = regions[codes[0]];
+        const baseProf = regionProfiles[codes[0]];
         const baseLp = base.living_pop[state.monthKey] || base.living_pop.avg;
-        const peers = codes.slice(1).map(c => regions[c]);
-        const avgPeerUnocc = peers.reduce((s, r) => s + r.unoccupied_rate, 0) / peers.length;
+        const peers = codes.slice(1).map(c => ({
+          region: regions[c],
+          sim: LP.computePeerSimilarity(codes[0], c, regions, regionProfiles, activePeerMode, state.monthKey)
+        }));
+        const peerSummary = peers.map(p => {
+          const rTag = p.sim.reasons.length ? ` · ${p.sim.reasons.slice(0, 2).join('/')}` : '';
+          return `<strong>${LP.escapeHtml(p.region.full_name)}</strong>(유사도 ${p.sim.score}%${LP.escapeHtml(rTag)})`;
+        }).join(', ');
+        const avgPeerUnocc = peers.reduce((s, p) => s + p.region.unoccupied_rate, 0) / peers.length;
         const unoccDiff = base.unoccupied_rate - avgPeerUnocc;
-        const peersWithStay = peers.filter(r => Number.isFinite((r.living_pop[state.monthKey] || r.living_pop.avg)?.stay_ratio));
+        const avgPeerExt = peers.reduce((s, p) => s + p.region.extinction_index, 0) / peers.length;
+        const extDiff = base.extinction_index - avgPeerExt;
+        const peersWithStay = peers.filter(p => Number.isFinite((p.region.living_pop[state.monthKey] || p.region.living_pop.avg)?.stay_ratio));
+        const modeTag = isManualPeer ? '수동 비교' : modeMeta.label;
+        const baseTraitTxt = baseProf ? `(${baseProf.env_type}${baseProf.industry_tags?.[0] ? ' · ' + baseProf.industry_tags[0] : ''})` : '';
         if (Number.isFinite(baseLp?.stay_ratio) && peersWithStay.length) {
-          const avgPeerStay = peersWithStay.reduce((s, r) => s + (r.living_pop[state.monthKey] || r.living_pop.avg).stay_ratio, 0) / peersWithStay.length;
+          const avgPeerStay = peersWithStay.reduce((s, p) => s + (p.region.living_pop[state.monthKey] || p.region.living_pop.avg).stay_ratio, 0) / peersWithStay.length;
           const stayDiff = baseLp.stay_ratio - avgPeerStay;
           insight.innerHTML =
-            `<strong>비교 해석:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>은(는) 선택한 비교 지역 평균 대비 공식 체류배수가 ` +
-            `<strong>${stayDiff >= 0 ? '+' : ''}${LP.fmtDec(stayDiff, 2)}배</strong>, 미거주율은 <strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong> 수준입니다.`;
+            `<strong>비교 해석 [${LP.escapeHtml(modeTag)}]:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>${LP.escapeHtml(baseTraitTxt)} 대비 ${peerSummary} 비교 결과, ` +
+            `공식 체류배수 <strong>${stayDiff >= 0 ? '+' : ''}${LP.fmtDec(stayDiff, 2)}배</strong>, 미거주율 <strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong>, 소멸위험지수 <strong>${extDiff >= 0 ? '+' : ''}${LP.fmtDec(extDiff, 4)}</strong> 수준입니다.`;
         } else {
           insight.innerHTML =
-            `<strong>비교 해석:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>의 미거주율은 비교 지역 평균 대비 ` +
-            `<strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong> 수준입니다. (2026.10 신규 지정 지역의 생활인구 세부 수치는 차기 공표 반영 예정)`;
+            `<strong>비교 해석 [${LP.escapeHtml(modeTag)}]:</strong> <strong>${LP.escapeHtml(base.sigungu_name)}</strong>${LP.escapeHtml(baseTraitTxt)} 대비 ${peerSummary} 비교 결과, ` +
+            `미거주율 <strong>${unoccDiff >= 0 ? '+' : ''}${LP.fmtDec(unoccDiff, 2)}%p</strong>, 소멸위험지수 <strong>${extDiff >= 0 ? '+' : ''}${LP.fmtDec(extDiff, 4)}</strong> 수준입니다. (신규 지정 지역의 생활인구 세부 수치는 차기 공표 반영 예정)`;
         }
       } else if (insight) {
-        insight.textContent = '비교할 지자체를 1~2곳 선택하면 우리 시·군과의 핵심 지표 차이를 한눈에 비교할 수 있습니다.';
+        insight.textContent = '비교할 지자체를 1~2곳 선택하거나 상단 추천 기준 버튼을 누르면 우리 시·군과의 핵심 지표 차이를 한눈에 비교할 수 있습니다.';
       }
+    }
+
+    function applyPeerMode(mode, { persist = true } = {}) {
+      activePeerMode = LP.PEER_MODE_META?.[mode] ? mode : 'overall';
+      isManualPeer = false;
+      document.querySelectorAll('.peer-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === activePeerMode));
+      const picks = LP.findSimilarPeers(state.regionCode, regions, regionProfiles, activePeerMode, state.monthKey, 2);
+      if (el('peerSelect1') && picks[0]) el('peerSelect1').value = picks[0].code;
+      if (el('peerSelect2') && picks[1]) el('peerSelect2').value = picks[1].code;
+      if (persist) {
+        state = LP.setState({
+          compareMode: activePeerMode,
+          compareCodes: [el('peerSelect1')?.value || '', el('peerSelect2')?.value || '']
+        });
+      }
+      renderPeerComparison();
     }
 
     function updateLegend() {
@@ -231,7 +274,8 @@
       if (el('gapNewBuildPrice')) el('gapNewBuildPrice').textContent = `호당 약 ${LP.fmtMoney(38500)}`;
       if (el('gapNewBuildTotal')) el('gapNewBuildTotal').textContent = LP.fmtMoney(770000);
       updateSvgColors();
-      renderPeerComparison();
+      if (!isManualPeer) applyPeerMode(activePeerMode, { persist: true });
+      else renderPeerComparison();
     }
 
     function applyViewBox() {
@@ -372,41 +416,28 @@
     }
 
     try {
-      const [geoData, regData, nonTargetData] = await Promise.all([
+      const [geoData, regData, profData, nonTargetData] = await Promise.all([
         LP.fetchCachedJSON('data/korea_sgg_master.geojson'),
         LP.fetchCachedJSON('data/regions_89_master.json'),
+        LP.fetchCachedJSON('data/region_profiles.json').catch(() => ({})),
         LP.fetchCachedJSON('data/sgg_non_target_names.json').catch(() => ({}))
       ]);
-      regions = regData; nonTargetNames = nonTargetData || {};
+      regions = regData; regionProfiles = profData || {}; nonTargetNames = nonTargetData || {};
       fillRegionSelect(el('regionSelect'), regions);
       fillRegionSelect(el('peerSelect1'), regions, true);
       fillRegionSelect(el('peerSelect2'), regions, true);
-      const savedPeers = state.compareCodes || ['46770', '47730'];
-      if (el('peerSelect1')) el('peerSelect1').value = regions[savedPeers[0]] ? savedPeers[0] : '46770';
-      if (el('peerSelect2')) el('peerSelect2').value = regions[savedPeers[1]] ? savedPeers[1] : '47730';
 
-      const savePeers = () => {
-        LP.setState({ compareCodes: [el('peerSelect1')?.value || '', el('peerSelect2')?.value || ''] });
+      const savePeersManual = () => {
+        isManualPeer = true;
+        document.querySelectorAll('.peer-mode-btn').forEach(b => b.classList.remove('active'));
+        state = LP.setState({ compareCodes: [el('peerSelect1')?.value || '', el('peerSelect2')?.value || ''] });
         renderPeerComparison();
       };
-      if (el('peerSelect1')) el('peerSelect1').addEventListener('change', savePeers);
-      if (el('peerSelect2')) el('peerSelect2').addEventListener('change', savePeers);
-      if (el('autoPeerBtn')) {
-        el('autoPeerBtn').addEventListener('click', () => {
-          const cur = regions[state.regionCode];
-          if (!cur) return;
-          const sameSido = Object.values(regions)
-            .filter(r => r.adm_cd !== cur.adm_cd && r.sido_name === cur.sido_name)
-            .sort((a, b) => Math.abs(a.unoccupied_rate - cur.unoccupied_rate) - Math.abs(b.unoccupied_rate - cur.unoccupied_rate));
-          const fallback = Object.values(regions)
-            .filter(r => r.adm_cd !== cur.adm_cd && !sameSido.includes(r))
-            .sort((a, b) => Math.abs(a.extinction_index - cur.extinction_index) - Math.abs(b.extinction_index - cur.extinction_index));
-          const picks = sameSido.concat(fallback).slice(0, 2);
-          if (el('peerSelect1') && picks[0]) el('peerSelect1').value = picks[0].adm_cd;
-          if (el('peerSelect2') && picks[1]) el('peerSelect2').value = picks[1].adm_cd;
-          savePeers();
-        });
-      }
+      if (el('peerSelect1')) el('peerSelect1').addEventListener('change', savePeersManual);
+      if (el('peerSelect2')) el('peerSelect2').addEventListener('change', savePeersManual);
+      document.querySelectorAll('.peer-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPeerMode(btn.dataset.mode, { persist: true }));
+      });
 
       el('regionSelect').addEventListener('change', e => renderRegionDetail(e.target.value));
       el('metricSelect').addEventListener('change', e => { currentMetric = e.target.value; updateSvgColors(); });

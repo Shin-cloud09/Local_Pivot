@@ -71,6 +71,7 @@ window.LocalPivot = (() => {
     capToCandidate: true,
     moneyUnitMode: 'auto',
     compareCodes: ['46770', '47730'],
+    compareMode: 'overall',
     reportDept: '인구정책과 / 빈집정비팀',
     reportAuthor: '',
     reportApprovers: '담당, 팀장, 과장',
@@ -686,11 +687,130 @@ window.LocalPivot = (() => {
     return `${monthKey.slice(0, 4)}년 ${Number(monthKey.slice(4))}월`;
   }
 
+  const PEER_MODE_META = {
+    nearby: { label: '인근 지역 (같은 도)', desc: '같은 시·도 내 여건이 비슷한 인접 지자체' },
+    overall: { label: '종합 유사 (전국)', desc: '자연환경·산업 특성 + 인구·빈집 + 관광·체류 구조 종합 유사' },
+    env_tour: { label: '환경·관광 유사', desc: '바다·산간·농촌 등 자연환경과 관광·체류 패턴이 유사한 지자체' },
+    demo_vacant: { label: '인구·빈집 유사', desc: '소멸위험지수·미거주율·인구규모가 유사한 지자체' }
+  };
+
+  function getPeerFeatureVec(r, monthKey) {
+    const lp = r?.living_pop?.[monthKey] || r?.living_pop?.avg || {};
+    const popRaw = Number(r?.resident_pop_202611 ?? lp?.resident_pop);
+    return {
+      ext: Number.isFinite(Number(r?.extinction_index)) ? Number(r.extinction_index) : null,
+      unocc: Number.isFinite(Number(r?.unoccupied_rate)) ? Number(r.unoccupied_rate) : null,
+      logPop: Number.isFinite(popRaw) && popRaw > 0 ? Math.log10(popRaw) : null,
+      stay: Number.isFinite(Number(lp?.stay_ratio)) ? Number(lp.stay_ratio) : null,
+      hours: Number.isFinite(Number(lp?.avg_stay_hours)) ? Number(lp.avg_stay_hours) : null,
+      spend: Number.isFinite(Number(lp?.spend_per_person)) ? Number(lp.spend_per_person) : null
+    };
+  }
+
+  function buildPeerStats(regions, monthKey) {
+    const keys = ['ext', 'unocc', 'logPop', 'stay', 'hours', 'spend'];
+    const vals = Object.fromEntries(keys.map(k => [k, []]));
+    Object.values(regions || {}).forEach(r => {
+      const v = getPeerFeatureVec(r, monthKey);
+      keys.forEach(k => { if (Number.isFinite(v[k])) vals[k].push(v[k]); });
+    });
+    const stats = {};
+    keys.forEach(k => {
+      const arr = vals[k];
+      const mean = arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
+      const variance = arr.length ? arr.reduce((s, x) => s + (x - mean) ** 2, 0) / arr.length : 1;
+      stats[k] = { mean, std: Math.sqrt(variance) || 1 };
+    });
+    return stats;
+  }
+
+  function computePeerSimilarity(baseCode, targetCode, regions, profiles, mode = 'overall', monthKey = 'avg', cachedStats = null) {
+    const a = regions?.[baseCode], b = regions?.[targetCode];
+    if (!a || !b) return { score: 0, reasons: [], sharedTags: [], sameEnv: false };
+    const stats = cachedStats || buildPeerStats(regions, monthKey);
+    const vA = getPeerFeatureVec(a, monthKey);
+    const vB = getPeerFeatureVec(b, monthKey);
+
+    const axisSim = (axisKeys) => {
+      let sumSq = 0, cnt = 0;
+      axisKeys.forEach(k => {
+        if (Number.isFinite(vA[k]) && Number.isFinite(vB[k])) {
+          const dz = (vA[k] - vB[k]) / stats[k].std;
+          sumSq += dz * dz;
+          cnt++;
+        }
+      });
+      if (!cnt) return null;
+      const dist = Math.sqrt(sumSq / cnt);
+      return Math.exp(-0.45 * dist) * 100;
+    };
+
+    const demoSim = axisSim(['ext', 'unocc', 'logPop']);
+    const tourSim = axisSim(['stay', 'hours', 'spend']);
+
+    const pA = profiles?.[baseCode] || null;
+    const pB = profiles?.[targetCode] || null;
+    const sameEnv = Boolean(pA && pB && pA.env_type === pB.env_type);
+    const tagsA = Array.isArray(pA?.industry_tags) ? pA.industry_tags : [];
+    const tagsB = Array.isArray(pB?.industry_tags) ? pB.industry_tags : [];
+    const sharedTags = tagsA.filter(t => tagsB.includes(t));
+    const unionCount = new Set([...tagsA, ...tagsB]).size;
+    const tagSim = (pA && pB) ? ((sameEnv ? 70 : 0) + (unionCount > 0 ? (sharedTags.length / unionCount) * 30 : 0)) : null;
+
+    const weights = {
+      nearby: { tag: 0.15, demo: 0.55, tour: 0.30 },
+      overall: { tag: 0.35, demo: 0.35, tour: 0.30 },
+      env_tour: { tag: 0.50, demo: 0.10, tour: 0.40 },
+      demo_vacant: { tag: 0.00, demo: 0.85, tour: 0.15 }
+    }[mode] || { tag: 0.35, demo: 0.35, tour: 0.30 };
+
+    let totalW = 0, weightedSum = 0;
+    if (tagSim !== null && weights.tag > 0) { weightedSum += tagSim * weights.tag; totalW += weights.tag; }
+    if (demoSim !== null && weights.demo > 0) { weightedSum += demoSim * weights.demo; totalW += weights.demo; }
+    if (tourSim !== null && weights.tour > 0) { weightedSum += tourSim * weights.tour; totalW += weights.tour; }
+    const score = totalW > 0 ? Math.round(Math.max(1, Math.min(99, weightedSum / totalW))) : 50;
+
+    const reasons = [];
+    if (a.sido_name === b.sido_name && mode === 'nearby') reasons.push('같은 도 인접');
+    if (sameEnv && pA?.env_type) reasons.push(pA.env_type);
+    if (sharedTags.length) reasons.push(sharedTags[0]);
+    if (demoSim !== null && demoSim >= 78) reasons.push('인구·빈집 유사');
+    if (tourSim !== null && tourSim >= 78) reasons.push('체류·소비 유사');
+    if (!reasons.length && pB?.env_type) reasons.push(pB.env_type);
+
+    return { score, demoSim, tourSim, tagSim, sameEnv, sharedTags, reasons: reasons.slice(0, 3) };
+  }
+
+  function findSimilarPeers(baseCode, regions, profiles, mode = 'overall', monthKey = 'avg', topN = 2) {
+    const base = regions?.[baseCode];
+    if (!base) return [];
+    const stats = buildPeerStats(regions, monthKey);
+    const candidates = Object.values(regions)
+      .filter(r => r.adm_cd !== baseCode)
+      .map(r => {
+        const sim = computePeerSimilarity(baseCode, r.adm_cd, regions, profiles, mode, monthKey, stats);
+        return { region: r, code: r.adm_cd, ...sim, sameSido: r.sido_name === base.sido_name };
+      });
+
+    if (mode === 'nearby') {
+      const sameSido = candidates.filter(c => c.sameSido).sort((x, y) => y.score - x.score);
+      const others = candidates.filter(c => !c.sameSido).sort((x, y) => y.score - x.score);
+      return sameSido.concat(others).slice(0, topN);
+    }
+    if (mode === 'env_tour') {
+      const sameEnv = candidates.filter(c => c.sameEnv).sort((x, y) => y.score - x.score);
+      const others = candidates.filter(c => !c.sameEnv).sort((x, y) => y.score - x.score);
+      return sameEnv.concat(others).slice(0, topN);
+    }
+    return candidates.sort((x, y) => y.score - x.score).slice(0, topN);
+  }
+
   return {
-    DEFAULT_SCENARIOS, DEFAULT_STATE,
+    DEFAULT_SCENARIOS, DEFAULT_STATE, PEER_MODE_META,
     escapeHtml, fmt, fmtDec, fmtMan, fmtKoreanMoney, fmtMoney, fmtWonAsMan, certBadge,
     getState, setState, getCustomData, setCustomData, getCustomForRegion, matchRegionFromName,
     fetchCachedJSON, diagnoseRegion, estimateRows, evaluateFeasibilityStatus,
+    computePeerSimilarity, findSimilarPeers,
     renderNavStatus, openRegionPicker, initChrome, debounce, periodLabel
   };
 })();
