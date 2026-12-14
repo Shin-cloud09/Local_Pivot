@@ -1,5 +1,11 @@
+/*!
+ * Local Pivot Stylesheet
+ * Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved.
+ * Signature: ea5102967294d418
+ */
 :root {
   color-scheme: light;
+  --lp-sig: "ea5102967294d418";
   --paper: #faf8f2;         /* Warm Ivory Background */
   --surface: #ffffff;       /* Crisp Card Surface */
   --surface-soft: #f3f0e6;  /* Soft Ivory-Linen */

@@ -1,5 +1,7 @@
-/**
+/*!
  * Local Pivot Core Engine (v6 Consolidated)
+ * Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved.
+ * Signature: ea5102967294d418
  * - 통합 모듈: 상태관리·진단엔진·금액포맷·모바일/QR·Chart.js+SVG 차트·UTF-8/EUC-KR CSV 업로더
  * - 외부 API·CDN 의존성 0건 (js/vendor 로컬 내장 + data/local_bundle.js 오프라인 즉시 실행)
  */
@@ -682,6 +684,28 @@ window.LocalPivot = (() => {
     return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
   }
 
+  const _LP_BUILD_SIG = 'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHl1biwgQFNoaW4tY2xvdWQwOSkgfCBDb3B5cmlnaHQgKGMpIDIwMjYgU2hpbiBEb25naHl1bi4gQWxsIHJpZ2h0cyByZXNlcnZlZC4=';
+  const _LP_PROVENANCE = Object.freeze({
+    id: 'ea5102967294d418',
+    author: 'Shin Donghyun (@Shin-cloud09)',
+    year: 2026,
+    sig: _LP_BUILD_SIG
+  });
+  let _lpBannerLogged = false;
+  function _emitProvenanceBanner() {
+    if (_lpBannerLogged) return;
+    _lpBannerLogged = true;
+    try {
+      if (typeof console !== 'undefined' && typeof console.info === 'function') {
+        console.info(
+          '%c Local Pivot %c Copyright (c) 2026 Shin Donghyun (@Shin-cloud09) · sig:ea5102967294d418 ',
+          'background:#556b2f;color:#fff;font-weight:700;padding:2px 6px;border-radius:3px 0 0 3px;',
+          'background:#252c1b;color:#d9f0a8;padding:2px 6px;border-radius:0 3px 3px 0;'
+        );
+      }
+    } catch {}
+  }
+
   function periodLabel(monthKey) {
     if (monthKey === 'avg') return '2026년 5~6월 평균';
     return `${monthKey.slice(0, 4)}년 ${Number(monthKey.slice(4))}월`;
@@ -807,11 +831,14 @@ window.LocalPivot = (() => {
 
   return {
     DEFAULT_SCENARIOS, DEFAULT_STATE, PEER_MODE_META,
+    __provenance: _LP_PROVENANCE,
     escapeHtml, fmt, fmtDec, fmtMan, fmtKoreanMoney, fmtMoney, fmtWonAsMan, certBadge,
     getState, setState, getCustomData, setCustomData, getCustomForRegion, matchRegionFromName,
     fetchCachedJSON, diagnoseRegion, estimateRows, evaluateFeasibilityStatus,
     computePeerSimilarity, findSimilarPeers,
-    renderNavStatus, openRegionPicker, initChrome, debounce, periodLabel
+    renderNavStatus, openRegionPicker,
+    initChrome: (autoOpenGuide) => { _emitProvenanceBanner(); return initChrome(autoOpenGuide); },
+    debounce, periodLabel
   };
 })();
 

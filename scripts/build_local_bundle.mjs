@@ -23,7 +23,11 @@ const FILES = [
   'data/korea_sgg_master.geojson'
 ];
 
-const parts = ['window.LOCAL_PIVOT_DATA = window.LOCAL_PIVOT_DATA || {};'];
+const parts = [
+  '/*! Local Pivot Offline Data Bundle | Copyright (c) 2026 Shin Donghyun (@Shin-cloud09). All rights reserved. | sig:ea5102967294d418 */',
+  'window.LOCAL_PIVOT_DATA = window.LOCAL_PIVOT_DATA || {};',
+  "try{Object.defineProperty(window.LOCAL_PIVOT_DATA,'__sig',{value:Object.freeze({id:'ea5102967294d418',payload:'TG9jYWwgUGl2b3QgfCBBdXRob3I6IOyLoOuPme2YhCAoU2hpbiBEb25naHl1biwgQFNoaW4tY2xvdWQwOSkgfCBDb3B5cmlnaHQgKGMpIDIwMjYgU2hpbiBEb25naHl1bi4gQWxsIHJpZ2h0cyByZXNlcnZlZC4='}),enumerable:false,writable:false,configurable:false});}catch{}"
+];
 for (const rel of FILES) {
   const full = path.join(ROOT, rel);
   if (!fs.existsSync(full)) {
